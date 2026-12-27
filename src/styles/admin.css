@@ -1,0 +1,89 @@
+/* The administrator screen. */
+.admin { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 24px; min-height: 100%; padding: 12px; max-width: 1600px; margin: 0 auto; }
+.block { padding: 20px 8px 8px; border-radius: var(--r-panel); background: var(--surface); outline-offset: -2px; }
+
+.side { position: sticky; top: 12px; height: calc(100dvh - 24px); display: flex; flex-direction: column; gap: 8px; padding: 16px 12px 12px; border-radius: var(--r-panel); background: var(--surface); }
+.brand { display: grid; grid-template-columns: 40px 1fr; align-items: center; gap: 12px; padding: 0 4px; }
+.brand strong { display: block; font-weight: 500; }
+.side nav { flex: 1; }
+.side nav h2 { padding: 24px 12px 8px; font-weight: 400; }
+.side nav a { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 12px; height: 44px; padding: 0 16px 0 12px; border-radius: 22px; font-weight: 500; text-decoration: none; transition: background-color var(--t-fast) var(--ease-out), transform var(--t-base) var(--ease-out); }
+.side nav a:active { transform: scale(0.98); transition-duration: var(--t-press); }
+.side .count { color: var(--muted); font-size: var(--text-caption); font-weight: 400; }
+@media (hover: hover) { .side nav a:hover { background: var(--surface-2); } }
+
+.admin main { display: grid; grid-template-columns: minmax(0, 1fr) 376px; gap: 12px; align-content: start; padding: 8px 12px 12px 0; }
+.top { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; }
+.top > div { min-width: 0; overflow-wrap: anywhere; }
+.top h1 { font-size: 22px; line-height: 28px; }
+
+.tiles { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tile { position: relative; display: grid; grid-template-rows: auto 1fr auto; min-height: 152px; padding: 24px; border-radius: var(--r-panel); background: var(--surface); overflow: hidden; }
+.tile h2 { font-size: var(--text-body); line-height: 20px; }
+.tile .caption { color: var(--muted); }
+.figure { align-self: end; margin: 8px 0 4px; font-size: var(--text-number); line-height: 52px; font-weight: 500; letter-spacing: -0.04em; }
+.tile.accent { background: var(--accent); }
+.tile.accent .caption { color: var(--ink); }
+/* Hatching means missing data here too. */
+.tile.hatched { padding-right: 88px; }
+.tile.hatched::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 72px; background: var(--hatch); }
+
+.block > header { padding: 0 16px 16px; }
+.block > header .caption { margin-top: 4px; }
+.queue { align-self: start; min-width: 0; }
+.queue > * + * { margin-top: 8px; }
+.queue > .field-error { padding: 0 16px 8px; }
+.right { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
+
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.row .card-head { min-height: 76px; grid-template-columns: 40px minmax(0, 1fr); }
+.actions { display: flex; gap: 8px; padding-right: 16px; }
+/* Only the opened record has a black button, so the eye knows where the decision is. */
+.card:not(.open) .actions .btn { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.review { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; }
+.review fieldset { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+.review legend, .review label { padding: 0; font-size: var(--text-caption); line-height: 16px; color: var(--muted); }
+.review legend { margin-bottom: 8px; }
+.review label { display: block; margin-top: 16px; }
+.review input { display: block; width: 100%; height: 44px; margin-top: 8px; padding: 0 16px; border: 0; border-radius: var(--r-inner); background: var(--surface-2); color: var(--ink); font-size: var(--text-body); }
+.review .photo-view { margin-bottom: 16px; }
+.mini-map { height: 212px; border-radius: var(--r-inner); overflow: hidden; }
+.mini-map .leaflet-container { height: 100%; background: #E4E2DD; font: inherit; z-index: 0; }
+.pin { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--ink); color: #fff; outline: 2px solid #fff; }
+
+.right li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 8px 16px; }
+.right li + li { border-top: 1px solid var(--line); }
+.right li > span:first-child { min-width: 0; }
+.right strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-weight: 500; overflow: hidden; overflow-wrap: anywhere; }
+.right .tag { flex: none; }
+.right .btn { padding: 0 16px; font-size: var(--text-caption); }
+.right .scroll { max-height: 368px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+
+/* A visitor or a citizen opened the page */
+.closed { display: grid; place-items: center; min-height: 100dvh; padding: 12px; }
+.closed .block { width: min(400px, 100%); padding: 24px 16px; }
+.closed .block > * { margin-inline: 8px; }
+.closed .block > p { margin-top: 8px; }
+.closed .block > .btn { width: calc(100% - 16px); }
+.closed .form { margin-inline: 0; }
+
+@media (max-width: 1240px) {
+  .admin main { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .admin { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  /* The parts of the page follow each other here, so links to them are not needed. */
+  .side { position: static; height: auto; display: grid; grid-template-columns: 1fr 1fr; }
+  .side nav { display: none; }
+  .brand { grid-column: 1 / -1; margin-bottom: 8px; }
+  .admin main { padding: 0; }
+  .top { padding: 0 8px; }
+  .review { grid-template-columns: minmax(0, 1fr); }
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .actions { padding: 0 16px 16px; }
+  .actions .btn { flex: 1; }
+}
+@media (max-width: 480px) {
+  .tiles { grid-template-columns: 1fr; }
+  .tile { min-height: 0; }
+}

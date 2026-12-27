@@ -41,7 +41,7 @@ The web client gets all data from one REST API. Two workers run on a timer. One 
 - a decision belongs to exactly one report or one event
 - an event cannot end before it starts
 
-Fields added to Figure 4, because the requirements need them: `city_event.place` (FR-15), `weather_alert.updated_at` (FR-14), `camera.feed` and `camera.feed_address` (where the frames come from: a folder of a real camera or a recording). The migrations add two more tables: `weather_setting` with the wind threshold (FR-13) and `weather_forecast` with the last forecast and its load time (FR-14).
+Fields added to Figure 4, because the requirements need them: `app_user.consented_at` (the consent at registration, law No. 94-V), `city_event.place` (FR-15), `weather_alert.updated_at` (FR-14), `camera.feed` and `camera.feed_address` (where the frames come from: a folder of a real camera or a recording). The migrations add two more tables: `weather_setting` with the wind threshold (FR-13) and `weather_forecast` with the last forecast and its load time (FR-14).
 
 ## From a camera frame to the map
 
@@ -69,12 +69,14 @@ The report shows only the lot itself. The place, the age and the limit were adde
 | `PUT /api/cameras/{id}/calibration` | administrator | Slot map and up to 10 labelled frames | 06 | report |
 | `GET /api/hazards` | all | Approved reports, filters by category and severity | 01, 11 | proposed |
 | `GET /api/hazards/{id}` | all | One approved report, otherwise 404 | 08 | proposed |
+| `GET /api/hazards/{id}/photo` | all | The photo of an approved report. Its author and an administrator also see it before the approval | 07, 08 | prototype brief |
 | `POST /api/hazards` | citizen | Send a report, it becomes pending | 07 | report |
 | `GET /api/hazards/mine` | citizen | Own reports with status | 10 | proposed |
 | `GET /api/events` | all | Approved events with the wind warning | 15, 17 | report |
 | `POST /api/events` | citizen | Send an event, it becomes pending | 16 | proposed |
 | `GET /api/moderation/queue` | administrator | Pending reports and events | 09 | proposed |
-| `POST /api/moderation/decisions` | administrator | Approve, reject or withdraw | 09 | report |
+| `GET /api/moderation/decisions` | administrator | The last 50 decisions | 09 | prototype brief |
+| `POST /api/moderation/decisions` | administrator | Approve, reject or withdraw. 409 if the status does not fit any more | 09 | report |
 | `GET /api/weather` | all | Active alert, or that no forecast is available | 13, 14 | proposed |
 | `PUT /api/weather/threshold` | administrator | Set the wind threshold | 13 | proposed |
 | `POST /api/auth/register`, `/login`, `/logout` | all | Accounts with a session | 18 | proposed |

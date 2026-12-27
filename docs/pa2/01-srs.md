@@ -77,6 +77,6 @@ Priorities: M must, S should, C could.
 ## Open points
 
 1. User needs are still assumptions. No interview has been recorded yet, three to five are planned for week 5 (PB-07).
-2. FR-11 filters hazards by severity, but FR-07 does not say who sets it. The old prototype gave every citizen report "Medium". The schema keeps this as the default until the team decides.
+2. FR-11 filters hazards by severity, but FR-07 does not say who sets it. The old prototype gave every citizen report "Medium". Decision in stage 2: the administrator sets the severity with the approval, "Medium" is the default.
 3. NFR-01 is not yet safe on a new camera. See `poc/parking-occupancy/README.md`.
 4. The list of national requirements still has to be confirmed with the supervisor (PB-01).
