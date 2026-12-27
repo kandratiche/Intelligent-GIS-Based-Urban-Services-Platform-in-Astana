@@ -1,3 +1,12 @@
-"""The jobs of the worker. Stage 1 adds run_occupancy, stage 3 adds run_weather."""
+"""The jobs of the worker. Stage 3 adds run_weather."""
 
-JOBS = []
+from django.conf import settings
+from django.core.management import call_command
+
+from core.timer import Job
+
+JOBS = [
+    Job(
+        "run_occupancy", settings.OCCUPANCY_INTERVAL_SECONDS, lambda: call_command("run_occupancy")
+    ),
+]

@@ -41,7 +41,7 @@ The web client gets all data from one REST API. Two workers run on a timer. One 
 - a decision belongs to exactly one report or one event
 - an event cannot end before it starts
 
-Two fields were added to Figure 4, because the requirements need them: `city_event.place` (FR-15) and `weather_alert.updated_at` (FR-14). The migrations add two more tables: `weather_setting` with the wind threshold (FR-13) and `weather_forecast` with the last forecast and its load time (FR-14).
+Fields added to Figure 4, because the requirements need them: `city_event.place` (FR-15), `weather_alert.updated_at` (FR-14), `camera.feed` and `camera.feed_address` (where the frames come from: a folder of a real camera or a recording). The migrations add two more tables: `weather_setting` with the wind threshold (FR-13) and `weather_forecast` with the last forecast and its load time (FR-14).
 
 ## From a camera frame to the map
 
@@ -50,9 +50,12 @@ Two fields were added to Figure 4, because the requirements need them: `city_eve
 A reading older than 10 minutes comes from the API as `"free": null, "status": "outdated"`, so the client cannot show an old number by mistake.
 
 ```json
-{"id": 1, "name": "Khan Shatyr lot", "capacity": 120, "free": 42, "status": "free",
- "source": "camera", "observed_at": "2027-01-15T12:05:00+05:00"}
+{"outdated_after_minutes": 10,
+ "lots": [{"id": 1, "name": "Khan Shatyr lot", "lat": 51.1325, "lng": 71.4036, "capacity": 120, "free": 42,
+           "status": "free", "source": "camera", "observed_at": "2027-01-15T12:05:00+05:00", "age_minutes": 3}]}
 ```
+
+The report shows only the lot itself. The place, the age and the limit were added in stage 1: the client needs them to draw the marker and to mark a number as outdated when the connection is lost.
 
 `source` is `camera` for a real Astana camera and `demo` for recorded or invented data.
 
