@@ -3,6 +3,7 @@ from django.urls import path
 from accounts.views import me, register, sign_in, sign_out
 from core.views import health
 from hazards.views import hazard, hazard_photo, hazards, my_reports
+from moderation.views import decisions, queue
 from parking.views import lot_history, lots
 
 urlpatterns = [
@@ -17,4 +18,6 @@ urlpatterns = [
     path("api/hazards/mine", my_reports),
     path("api/hazards/<int:hazard_id>", hazard),
     path("api/hazards/<int:hazard_id>/photo", hazard_photo),
+    path("api/moderation/queue", queue),
+    path("api/moderation/decisions", decisions),
 ]
