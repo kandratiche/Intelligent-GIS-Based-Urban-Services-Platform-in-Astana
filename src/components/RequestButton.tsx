@@ -6,11 +6,16 @@ interface Props {
   label: string;
   busy: string;
   done: string;
+  /** Must throw when it did not work. */
   request: () => Promise<void>;
+  look?: 'accent' | 'quiet';
+  submit?: boolean; // Enter in a field of the form presses this button
+  disabled?: boolean;
+  ariaLabel?: string;
 }
 
 /** A button that talks to the server: idle, busy, done or error. Its width never changes. */
-export function RequestButton({ label, busy, done, request }: Props) {
+export function RequestButton({ label, busy, done, request, look, submit, disabled, ariaLabel }: Props) {
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'error'>('idle');
   const button = useRef<HTMLButtonElement>(null);
   const mounted = useRef(true);
@@ -35,7 +40,16 @@ export function RequestButton({ label, busy, done, request }: Props) {
     }
   };
   return (
-    <button ref={button} type="button" className="btn" data-state={state} aria-busy={state === 'busy'} onClick={click}>
+    <button
+      ref={button}
+      type={submit ? 'submit' : 'button'}
+      className={`btn ${look ?? ''}`}
+      data-state={state}
+      aria-busy={state === 'busy'}
+      aria-label={ariaLabel}
+      disabled={disabled}
+      onClick={click}
+    >
       <span className="btn-states">
         <span className="s-idle">{label}</span>
         <span className="s-busy spin" aria-hidden="true">

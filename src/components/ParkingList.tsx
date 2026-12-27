@@ -3,7 +3,7 @@ import type { Lot } from '../api';
 import { t, type TextKey } from '../i18n';
 import { visibleLots, type StatusFilter } from '../parking';
 import { LotCard } from './LotCard';
-import { RequestButton } from './RequestButton';
+import { EmptyState, LoadError, Skeletons } from './States';
 
 interface Props {
   lots: Lot[] | null;
@@ -27,30 +27,18 @@ export function ParkingList(props: Props) {
     if (loaded) setFirstList(false);
   }, [loaded]);
 
-  if (!lots && failed)
-    return (
-      <div className="state">
-        <h2>{t('error.title')}</h2>
-        <p>{t('error.text')}</p>
-        <RequestButton label={t('error.retry')} busy={t('error.busy')} done={t('error.done')} request={props.onRetry} />
-      </div>
-    );
-  if (!lots) return [1, 2, 3].map((n) => <div key={n} className="skeleton"><i /><i /></div>);
+  if (!lots) return failed ? <LoadError onRetry={props.onRetry} /> : <Skeletons />;
+  if (!lots.length) return <EmptyState title={t('list.emptyTitle')} text={t('list.noLots')} />;
 
   const visible = visibleLots(lots, filter);
   if (!visible.length)
     return (
-      <div className="state">
-        <h2>{t('list.emptyTitle')}</h2>
-        {lots.length && filter !== 'all' ? (
-          <>
-            <p>{t('list.emptyText', { status: t(`status.${filter}` as TextKey) })}</p>
-            <button type="button" className="btn quiet" onClick={props.onShowAll}>{t('list.showAll')}</button>
-          </>
-        ) : (
-          <p>{t('list.noLots')}</p>
-        )}
-      </div>
+      <EmptyState
+        title={t('list.emptyTitle')}
+        text={t('list.emptyText', { status: t(`status.${filter}` as TextKey) })}
+        button={t('list.showAll')}
+        onClick={props.onShowAll}
+      />
     );
   return visible.map((lot, index) => (
     <LotCard

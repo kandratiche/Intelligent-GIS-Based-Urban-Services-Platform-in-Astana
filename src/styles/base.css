@@ -5,7 +5,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 400 var(--text
 h1, h2, p, ul, dl, dd, figure { margin: 0; padding: 0; }
 h1, h2 { font-size: var(--text-title); line-height: 24px; font-weight: 500; }
 ul { list-style: none; }
-button, input, select { font: inherit; color: inherit; letter-spacing: 0; }
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: 0; }
 button { border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -20,12 +20,22 @@ a { color: inherit; }
 .btn:active { transform: scale(0.97); transition-duration: var(--t-press); }
 .btn.quiet { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); }
 .btn.quiet:active { background: var(--surface-2); }
+.btn.accent { background: var(--accent); color: var(--ink); }
+.btn.accent:active { background: var(--accent-press); }
+.btn.wide { width: 100%; }
+.btn:disabled:not([data-state="busy"], [data-state="done"]) { opacity: 0.4; cursor: default; }
+.btn .arrow { transition: transform var(--t-fast) var(--ease-out); }
+/* A small action inside a field. The target is still 44 px high. */
+.link { position: relative; padding: 0 4px; font-size: var(--text-caption); line-height: 16px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.link::after { content: ""; position: absolute; inset: -14px 0; }
 .icon-btn { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 22px; background: var(--surface); transition: transform var(--t-base) var(--ease-out), background-color var(--t-fast) var(--ease-out); }
 .icon-btn:active { transform: scale(0.94); background: var(--line); transition-duration: var(--t-press); }
 .icon-btn[aria-expanded="true"], .icon-btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
 @media (hover: hover) {
   .btn:hover { background: #2B2A28; }
   .btn.quiet:hover { background: var(--surface-2); }
+  .btn.accent:hover { background: var(--accent-press); }
+  .btn:hover .arrow { transform: translateX(2px); }
   .icon-btn:hover:not([aria-expanded="true"], [aria-pressed="true"]) { background: var(--surface-2); }
 }
 
@@ -36,6 +46,8 @@ a { color: inherit; }
 .btn[data-state="busy"], .btn[data-state="done"] { cursor: default; }
 .spin .icon { animation: spin 800ms linear infinite; }
 @keyframes spin { to { transform: rotate(1turn); } }
+
+.field-error { color: var(--danger); font-size: var(--text-caption); line-height: 16px; }
 
 /* Tabs with one black plate that travels to the chosen tab. */
 .tabs { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px; border-radius: 26px; background: var(--surface-2); }
@@ -50,6 +62,7 @@ a { color: inherit; }
 .tag.free { background: var(--accent); box-shadow: none; }
 .tag.filling { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .tag.full { background: var(--ink); color: #fff; box-shadow: none; }
+.tag.high { background: var(--danger); color: #fff; box-shadow: none; }
 .tag.outdated { background: var(--hatch), var(--surface); box-shadow: inset 0 0 0 1px #B9B4AA; }
 .tag.outdated span { padding: 0 4px; margin: 0 -4px; background: var(--surface); border-radius: 4px; }
 
@@ -59,6 +72,12 @@ a { color: inherit; }
 .card-head { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 12px 16px; border-radius: var(--r-card); text-align: left; }
 .card-head strong { display: block; font-weight: 500; }
 .card-head .caption { display: block; margin-top: 4px; color: var(--muted); }
+.card-head.with-icon { grid-template-columns: 40px minmax(0, 1fr) auto; }
+.badge { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 20px; background: var(--surface); }
+.card.open .badge { background: var(--surface-2); }
+/* People write the text of a report, so it can be long. An open card shows all of it. */
+.clamp, .card-head .clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.card.open .card-head .clamp { display: block; }
 .card-body { overflow: hidden; }
 .card-body > div { padding: 4px 16px 16px; }
 @media (hover: hover) { .card:not(.open):has(.card-head:hover) { background: #EBE8E1; } }
@@ -71,6 +90,9 @@ a { color: inherit; }
 .flip { position: relative; display: inline-block; overflow: hidden; vertical-align: bottom; }
 .flip > span { display: inline-block; }
 
+.photo-view { display: block; border-radius: var(--r-inner); overflow: hidden; background: var(--surface-2); }
+.photo-view img { display: block; width: 100%; height: 180px; object-fit: cover; }
+
 .state { padding: 32px 16px; text-align: center; }
 .state p { margin: 4px 0 16px; color: var(--muted); }
 .skeleton { height: 72px; border-radius: var(--r-card); background: var(--surface-2); display: grid; grid-template-columns: 1fr 72px; align-items: center; gap: 12px; padding: 12px 16px; animation: wait 1.2s ease-in-out infinite alternate; }
@@ -79,7 +101,7 @@ a { color: inherit; }
 @keyframes wait { to { opacity: 0.55; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn, .icon-btn, .btn-states > span { transition-property: opacity, background-color; }
+  .btn, .icon-btn, .btn .arrow, .btn-states > span { transition-property: opacity, background-color; }
   .btn:active, .icon-btn:active { transform: none; opacity: 0.8; }
   .btn-states > span { transform: none; }
   .skeleton, .spin .icon { animation-duration: 3s; }

@@ -1,23 +1,28 @@
 import { Search as SearchIcon } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
-import type { Lot } from '../api';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { t } from '../i18n';
 import { EASE_OUT } from '../motion';
-import { StatusTag } from './StatusTag';
 
-export function Search({ lots, onChoose }: { lots: Lot[]; onChoose: (lot: Lot) => void }) {
+export interface SearchItem {
+  key: string;
+  name: string;
+  tag: ReactNode;
+  choose: () => void;
+}
+
+export function Search({ items }: { items: SearchItem[] }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const button = useRef<HTMLButtonElement>(null);
   const words = text.trim().toLowerCase();
-  const found = words ? lots.filter((lot) => lot.name.toLowerCase().includes(words)) : [];
+  const found = words ? items.filter((item) => item.name.toLowerCase().includes(words)) : [];
 
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
-      event.stopPropagation(); // Escape closes the search first, the chosen lot stays
+      event.stopPropagation(); // Escape closes the search first, the chosen record stays
       setOpen(false);
       button.current?.focus();
     };
@@ -58,17 +63,17 @@ export function Search({ lots, onChoose }: { lots: Lot[]; onChoose: (lot: Lot) =
           />
           {found.length > 0 && (
             <ul>
-              {found.map((lot) => (
-                <li key={lot.id}>
+              {found.map((item) => (
+                <li key={item.key}>
                   <button
                     type="button"
                     onClick={() => {
                       setOpen(false);
-                      onChoose(lot);
+                      item.choose();
                     }}
                   >
-                    {lot.name}
-                    <StatusTag lot={lot} />
+                    <span className="clamp">{item.name}</span>
+                    {item.tag}
                   </button>
                 </li>
               ))}
