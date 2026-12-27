@@ -1,62 +1,74 @@
-# Astana City Map — Intelligent GIS-Based Urban Services Platform
+# Astana City Map
 
-A responsive, interactive front-end prototype for the Astana city-services concept. The implementation is aligned to the supplied six-page UX prototype PDF and the visible YouTrack project issue list (`DIP-2`–`DIP-18`).
+Intelligent GIS-based urban services platform for Astana: free parking places, hazard reports, wind alerts and events on one map. Capstone project of Arlan Aidarov, Ramazan Ashirbek and Kairat Bulatov. Supervisor: Algys Saltanat, Astana IT University.
 
-## Start locally
+## State of the prototype
 
-Requirements: Node.js 20+ and npm.
+| Stage | Content | State |
+|---|---|---|
+| 0 | Docker Compose, database, health check, CI | code written, not yet started in Docker |
+| 1 | Parking from the camera to the map, new interface | not started |
+| 2 | Hazards, accounts, moderation | not started |
+| 3 | Weather | not started |
+| 4 | Events | not started |
+| 5 | Preparation for the demo | not started |
+
+The interface in `src/` is still the October prototype. All its numbers, alerts and events are invented, and it does not use the API. Do not treat it as real parking or safety information.
+
+## Start
+
+You need Docker with Compose.
+
+1. Copy `.env.example` to `.env` and change `DJANGO_SECRET_KEY` and `POSTGRES_PASSWORD`.
+2. Run:
 
 ```bash
-npm install
-npm run dev
+docker compose up --build
 ```
 
-For a production build:
+3. Open http://localhost:8080. The health check is at http://localhost:8080/api/health and answers `{"status": "ok", "database": "ok"}`.
+
+If port 8080 is taken, change `WEB_PORT` and `DJANGO_CSRF_TRUSTED_ORIGINS` in `.env`.
+
+| Service | Job |
+|---|---|
+| `web` | nginx: the client and the way to the API under `/api/` |
+| `api` | Django, applies the migrations at the start |
+| `worker` | timer jobs, none before stage 1 |
+| `db` | PostgreSQL 16 with PostGIS 3.4 |
+
+## Tests
 
 ```bash
-npm run build
-npm run preview
+# backend, in Docker
+docker compose run --rm api python -m pytest
+
+# database rules on the migrated database
+docker compose exec -T db psql -U astana -d astana -v ON_ERROR_STOP=1 < database/smoke_test.sql
+
+# client, needs Node.js 22
+npm ci
+npm test
+
+# parking model, needs Python 3.12
+cd poc/parking-occupancy
+pip install -r requirements.txt
+python -m pytest
 ```
 
-## Prototype screens and interactions
+CI runs all of them on every pull request (`.github/workflows/ci.yml`).
 
-- **Map:** schematic Astana map with selectable parking markers, hazard overlays, wind-alert banner and selected-lot summary.
-- **Parking:** occupancy legend, filters (free/filling/full/stale), camera-data timestamps, stale-data warning and sample occupancy history.
-- **Hazards:** category filters and approved public reports.
-- **Report a hazard:** category, location, description and optional sample-photo state; validates required fields and submits a pending report.
-- **Weather:** wind alert, source timestamp and safety guidance.
-- **Events:** sample events with status filtering.
-- **Moderation:** approve/reject pending citizen hazard reports and events; decisions update the UI immediately.
-
-All records are deterministic demo data held in client state. Refreshing the page resets changes. Authentication, file uploads, GPS, real map tiles, camera/weather feeds, persistence and server APIs are not connected; the UI explicitly uses illustrative/simulated data rather than claiming live service integration.
-
-## Source of truth and project tracking
-
-- `prototype/Astana-City-Map-UX-prototype.pdf` is the supplied UX prototype used for the current UI implementation. Page renders are in `prototype/pdf-pages/`.
-- `docs/project-management/youtrack-visible-issues.md` transcribes the issue IDs and titles visible in the supplied YouTrack screenshot. The screenshot shows project key `DIP`, issues `DIP-2` through `DIP-18`; it does not expose issue descriptions, comments, attachments, or acceptance criteria.
-- The existing academic documents and diagrams remain under `docs/`, `diagrams/`, and `pdf/`. Some older planning documents describe additional planned modules (reservation and lost-and-found) that are not present in this six-screen UX prototype; they are retained as future scope rather than falsely presented as implemented UI.
-
-## Repository structure
+## Where things are
 
 ```text
-src/                 React + TypeScript application
-  App.tsx             Pages and prototype interactions
-  data/demo.ts        Sample parking, hazard and event records
-  styles.css          Responsive styling matching the supplied UX PDF
-prototype/            Original wireframes and supplied UX prototype PDF
-prototype/pdf-pages/  Rendered pages of the supplied UX PDF
-docs/                 Research, requirements, architecture and project-management docs
-diagrams/             Editable diagram sources and exports
-database/schema.sql   Existing proposed database schema
-pdf/                  Existing academic deliverables
+backend/                 Django: API, models, migrations, worker
+backend/core/limits.py   every limit of the project
+poc/parking-occupancy/   counts free places from a camera frame, no Django inside
+src/                     React client
+database/                data model from PA2 and the test of its rules
+docs/pa2/                requirements, architecture, decisions, test plan
+docs/explain/            how each stage works, in Russian
+docs/ai-log.md           how AI was used
 ```
 
-## Project context
-
-**Project:** Intelligent GIS-Based Urban Services Platform in Astana
-
-**Team shown in project documents:** Arlan Aidarov, Ramazan Ashirbek, Kairat Bulatov. **Supervisor:** Algys Saltanat. Astana IT University.
-
-## Limitations
-
-This repository contains a working UI prototype, not a deployed production GIS system. The map is a stylized schematic, and all values, alerts, timestamps, locations and events are illustrative. Do not treat the demo as a source of real-time safety or parking information.
+The migrations in `backend/*/migrations` are the main source of the database schema. `docs/06-requirements-specification.md` and `docs/07-architecture.md` describe the October scope, `docs/pa2` replaces them.
