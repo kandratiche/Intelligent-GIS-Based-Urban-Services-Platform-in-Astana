@@ -4,9 +4,9 @@
 BEGIN;
 
 -- The inserts skip every column that has a default, so the defaults are tested too.
-INSERT INTO app_user (id, email, password_hash) VALUES (9001, 'citizen@example.test', 'x');
+INSERT INTO app_user (id, email, password_hash) VALUES (9001, 'smoke-citizen@example.test', 'x');
 INSERT INTO app_user (id, email, password_hash, role)
-VALUES (9002, 'admin@example.test', 'x', 'administrator');
+VALUES (9002, 'smoke-admin@example.test', 'x', 'administrator');
 INSERT INTO parking_lot (id, name, capacity, location)
 VALUES (9001, 'Test lot', 50, ST_SetSRID(ST_MakePoint(71.43, 51.13), 4326));
 INSERT INTO camera (id, lot_id, slot_map) VALUES (9001, 9001, '[]');
