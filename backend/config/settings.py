@@ -70,6 +70,9 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
 }
 
+# How often the worker reads the cameras. Lower it in .env for a live demo.
+OCCUPANCY_INTERVAL_SECONDS = int(os.environ.get("OCCUPANCY_INTERVAL_SECONDS", "300"))
+
 LANGUAGE_CODE = "en"
 TIME_ZONE = "Asia/Almaty"  # Astana has the same time, UTC+5
 USE_TZ = True
