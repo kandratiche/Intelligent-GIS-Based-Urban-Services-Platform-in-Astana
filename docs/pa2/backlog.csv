@@ -1,0 +1,23 @@
+ID,Task,Requirements,Pr.,Owner,O/M/P,Hours,Week,Depends on
+PB-01,"Submit PA2: supervisor review, fixes, tag pa2",PA2,M,all,9/12/15,12,4,-
+PB-02,"Docker Compose (web, api, worker, db) and CI",NFR-10,M,Arlan,6/9/15,10,4,-
+PB-03,"Django project, data model and migrations","FR-01, FR-08",M,Ramazan,8/12/18,12,4-5,02
+PB-04,"Accounts, roles, access rules","FR-18, NFR-06",M,Ramazan,6/9/14,9,6,03
+PB-05,"New interface design in the prototype, Leaflet map","FR-01, NFR-05",M,Kairat,10/16/24,16,4-5,-
+PB-06,Record and label frames of two Astana lots,"FR-03, NFR-01",M,"Arlan, Ramazan",10/16/28,17,5,01
+PB-07,"3 to 5 user interviews, corrections to the SRS",all FR,M,all,5/7/10,7,5,01
+PB-08,Camera worker and calibration script,"FR-03, FR-06",M,Arlan,12/18/30,19,6-7,"03, 06"
+PB-09,"Parking API, lot card, outdated rule, filters","FR-02, FR-04, FR-05",M,Kairat,8/12/18,12,6,"03, 05"
+PB-10,"Hazard form, own reports, filters","FR-07, FR-10, FR-11",M,Kairat,10/15/22,15,7,"04, 05"
+PB-11,Moderation queue and decision log,"FR-08, FR-09",M,Ramazan,8/12/18,12,6-7,04
+PB-12,"Weather worker, wind rule, alert page","FR-13, FR-14, NFR-09",M,Arlan,6/10/15,10,7,03
+PB-13,"Events: list, form, weather warning, API docs","FR-15 to FR-17, FR-19",M,Ramazan,8/12/18,12,7-8,"04, 12"
+PB-14,"Integration and acceptance tests, coverage","all M, NFR-10",M,all,9/13/19,13,8,08 to 13
+PB-15,Accuracy test on Astana footage,"NFR-01, NFR-03",M,Arlan,8/12/20,13,8,08
+PB-16,Load test and fixes,NFR-02,M,Ramazan,5/8/12,8,9,14
+PB-17,"User study with 15 participants, SUS",NFR-04,M,Kairat,12/16/24,17,8-9,14
+PB-18,Kazakh and Russian interface,NFR-11,S,Kairat,5/8/12,8,8,10
+PB-19,"Privacy and security check, automatic labels",NFR-06 to NFR-08,M,Arlan,4/6/10,6,9,14
+PB-20,Category suggestion from text,FR-12,C,Arlan,8/12/20,13,if time,10
+PB-21,"Defect fixes, final report, demo",all,M,all,18/24/36,25,10,14 to 19
+PB-22,"Weekly meetings, task board, supervisor",all,M,all,15/21/28,21,4-10,-
