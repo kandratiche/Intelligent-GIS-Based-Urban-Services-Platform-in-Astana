@@ -1,0 +1,30 @@
+/* Every colour, size and time of the design. Taken from the approved mockup in prototype/design. */
+:root {
+  --bg: #E9E6E0;
+  --surface: #FFFFFF;
+  --surface-2: #F3F1EC;
+  --ink: #111111;
+  --muted: #66635C;
+  --line: #DEDAD2;
+  --accent: #D8F34E;
+  --danger: #A63D28;
+
+  /* One meaning in the whole product: there is no data here, or it is too old. */
+  --hatch: repeating-linear-gradient(135deg, #B9B4AA 0 1px, transparent 1px 6px);
+
+  --font: "Onest Variable", system-ui, sans-serif;
+  --text-number: 48px;
+  --text-title: 20px;
+  --text-body: 15px;
+  --text-caption: 13px;
+
+  --r-panel: 28px;
+  --r-card: 20px;
+  --r-inner: 12px;
+  --shadow-panel: 0 8px 24px rgb(17 17 17 / 0.07);
+
+  --t-press: 100ms;
+  --t-fast: 160ms;
+  --t-base: 240ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}

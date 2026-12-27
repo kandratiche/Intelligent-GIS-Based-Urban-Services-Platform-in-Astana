@@ -1,67 +1,239 @@
-import { useMemo, useState } from 'react';
-import { AlertTriangle, CalendarDays, Check, ChevronDown, CircleHelp, Cloud, Map as MapIcon, MapPin, Menu, Navigation, ParkingCircle, Plus, Search, ShieldCheck, SlidersHorizontal, Thermometer, X, Wind, Clock3, Camera, Send, ListFilter, ArrowUpRight, CarFront } from 'lucide-react';
-import { CityEvent, Hazard, HazardCategory, ParkingLot, hazardCategories, initialEvents, initialHazards, initialParking } from './data/demo';
+import type { Map as LeafletMap } from 'leaflet';
+import { CalendarDays, LocateFixed, Map as MapIcon, Minus, Plus, SquareParking, TriangleAlert, Wind } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Lot } from './api';
+import { CityMap, moveTo, showAll, type Covered, type Place } from './components/CityMap';
+import { LotDetail } from './components/LotDetail';
+import { LotMarker } from './components/LotMarker';
+import { ParkingList } from './components/ParkingList';
+import { Search } from './components/Search';
+import { Tabs } from './components/Tabs';
+import { t } from './i18n';
+import { summaryText, visibleLots, type StatusFilter } from './parking';
+import { useLots } from './useLots';
+import { PHONE, useMedia } from './useMedia';
+import { useSheet } from './useSheet';
 
-type Page = 'Map' | 'Parking' | 'Hazards' | 'Weather' | 'Events' | 'Moderation' | 'Report a hazard';
-const nav: { name: Page; icon: typeof MapIcon }[] = [
-  { name: 'Map', icon: MapIcon }, { name: 'Parking', icon: ParkingCircle }, { name: 'Hazards', icon: AlertTriangle }, { name: 'Weather', icon: Cloud }, { name: 'Events', icon: CalendarDays },
+// Hazards, events and weather get their content in stages 2 to 4.
+const SERVICES = [
+  { id: 'parking', name: t('nav.parking'), Icon: SquareParking },
+  { id: 'hazards', name: t('nav.hazards'), Icon: TriangleAlert },
+  { id: 'events', name: t('nav.events'), Icon: CalendarDays },
+  { id: 'weather', name: t('nav.weather'), Icon: Wind },
+] as const;
+type ServiceId = (typeof SERVICES)[number]['id'];
+
+const FILTERS: { id: StatusFilter; name: string }[] = [
+  { id: 'all', name: t('status.all') },
+  { id: 'free', name: t('status.free') },
+  { id: 'filling', name: t('status.filling') },
+  { id: 'full', name: t('status.full') },
+  { id: 'outdated', name: t('status.outdatedShort') },
 ];
-const categoryClass = (s: string) => s.toLowerCase().replaceAll(' ', '-');
-function App() {
-  const [page, setPage] = useState<Page>('Map');
-  const [parking, setParking] = useState(initialParking);
-  const [hazards, setHazards] = useState(initialHazards);
-  const [events, setEvents] = useState(initialEvents);
-  const [selectedLot, setSelectedLot] = useState(1);
-  const [hazardFilter, setHazardFilter] = useState('All');
-  const [parkingFilter, setParkingFilter] = useState('All');
-  const [showCitizenMenu, setShowCitizenMenu] = useState(false);
-  const [showReport, setShowReport] = useState(false);
-  const [reportCategory, setReportCategory] = useState<HazardCategory>('Icy');
-  const [reportDescription, setReportDescription] = useState('');
-  const [reportLocation, setReportLocation] = useState('');
-  const [reportPhoto, setReportPhoto] = useState(false);
-  const [reportSent, setReportSent] = useState(false);
-  const [toast, setToast] = useState('');
-  const [eventFilter, setEventFilter] = useState('All');
-  const lot = parking.find(p => p.id === selectedLot) ?? parking[0];
-  const filteredHazards = useMemo(() => hazards.filter(h => h.status === 'Approved' && (hazardFilter === 'All' || h.category === hazardFilter)), [hazards, hazardFilter]);
-  const filteredParking = useMemo(() => parking.filter(p => parkingFilter === 'All' || (parkingFilter === 'Free' && p.free !== null && p.free / p.capacity >= .3) || (parkingFilter === 'Filling' && p.free !== null && p.free / p.capacity >= .1 && p.free / p.capacity < .3) || (parkingFilter === 'Full' && p.free !== null && p.free / p.capacity < .1) || (parkingFilter === 'Data outdated' && p.free === null)), [parking, parkingFilter]);
-  const notify = (message: string) => { setToast(message); window.setTimeout(() => setToast(''), 3200); };
-  const openReport = () => { setPage('Report a hazard'); setShowReport(true); setReportSent(false); };
-  const decideHazard = (id: number, status: 'Approved' | 'Rejected') => { setHazards(old => old.map(h => h.id === id ? { ...h, status } : h)); notify(status === 'Approved' ? 'Hazard report approved' : 'Hazard report rejected'); };
-  const decideEvent = (id: number, status: 'Approved' | 'Rejected') => { setEvents(old => old.map(e => e.id === id ? { ...e, status } : e)); notify(status === 'Approved' ? 'Event approved' : 'Event rejected'); };
-  const submitReport = () => {
-    if (!reportLocation.trim() || !reportDescription.trim()) { notify('Add a location and description before sending.'); return; }
-    const newHazard: Hazard = { id: Math.max(0, ...hazards.map(h => h.id)) + 1, category: reportCategory, title: `${reportCategory} report: ${reportLocation}`, description: reportDescription, area: reportLocation, severity: 'Medium', source: 'Citizen', date: 'Just now', status: 'Pending', photo: reportPhoto };
-    setHazards(old => [newHazard, ...old]); setReportSent(true); notify('Report submitted for administrator review');
+const ICON = { className: 'icon', size: 18, strokeWidth: 1.75 };
+
+export default function App() {
+  const { lots, failed, reload } = useLots();
+  const [service, setService] = useState<ServiceId>('parking');
+  const [filter, setFilter] = useState<StatusFilter>('all');
+  const [chosenId, setChosenId] = useState<number | null>(null);
+  const [hoveredId, setHoveredId] = useState<number | null>(null);
+  const [map, setMap] = useState<LeafletMap | null>(null);
+  const [here, setHere] = useState<Place | null>(null);
+  const [message, setMessage] = useState('');
+
+  const calm = Boolean(useReducedMotion());
+  const isPhone = useMedia(PHONE);
+  const panel = useRef<HTMLElement>(null);
+  const sheet = useSheet(panel, isPhone);
+
+  const chosen = lots?.find((lot) => lot.id === chosenId) ?? null;
+  const current = SERVICES.find((item) => item.id === service)!;
+
+  const covered = useCallback(
+    (): Covered =>
+      isPhone
+        ? { left: 0, right: 0, top: 40, bottom: window.innerHeight / 2 }
+        : { left: 460, right: 60, top: 0, bottom: 180 },
+    [isPhone],
+  );
+  const showWholeCity = useCallback(
+    (animate: boolean) => {
+      if (map && lots) showAll(map, lots.map((lot): Place => [lot.lat, lot.lng]), covered(), animate);
+    },
+    [map, lots, covered],
+  );
+
+  // The first answer: show every lot, and on a wide screen open the best one.
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current || !map || !lots?.length) return;
+    started.current = true;
+    showWholeCity(false);
+    if (!isPhone) setChosenId(visibleLots(lots, 'all')[0].id);
+  }, [map, lots, isPhone, showWholeCity]);
+
+  const choose = (lot: Lot) => {
+    setService('parking');
+    if (filter !== 'all' && lot.status !== filter) setFilter('all');
+    setChosenId(lot.id);
+    if (isPhone && sheet.position === 'peek') sheet.go('half');
+    if (map) moveTo(map, [lot.lat, lot.lng], covered(), calm);
   };
-  const switchPage = (next: Page) => { setPage(next); setShowReport(next === 'Report a hazard'); };
-  const title = page === 'Report a hazard' ? 'Report a hazard' : page === 'Moderation' ? 'Moderation' : page;
-  return <div className="app-shell">
-    <header className="topbar"><button className="brand" onClick={() => switchPage('Map')}><span className="brand-mark"><MapPin size={19}/></span><span>Astana City Map</span></button><div className="top-actions"><span className="role-pill">Citizen</span><button className="signin" onClick={() => setShowCitizenMenu(v => !v)}>Sign in <ChevronDown size={14}/></button>{showCitizenMenu && <div className="account-menu"><strong>Demo account</strong><p>Sign-in is not connected in this prototype.</p><button onClick={() => {setShowCitizenMenu(false); switchPage('Moderation');}}>Open administrator view</button></div>}</div></header>
-    <div className="quick-links"><button onClick={() => switchPage('Hazards')}>Hazards</button><button onClick={() => switchPage('Parking')}>Parking</button><button onClick={() => switchPage('Events')}>Events</button></div>
-    <main>
-      {page === 'Map' && <>
-        <div className="map-alert" role="button" onClick={() => switchPage('Weather')}><AlertTriangle size={20}/><div><strong>Strong wind alert.</strong> Gusts up to 17 m/s from 18:00.<small>Weather API · 16:55 <u>Details</u></small></div><ArrowUpRight size={17}/></div>
-        <CityMap parking={parking} selectedLot={selectedLot} onSelectLot={setSelectedLot} onOpenHazards={() => switchPage('Hazards')} />
-        <div className="selected-lot"><div className="lot-heading"><strong>{lot.name}</strong><span className={`status ${lot.free === null ? 'stale' : lot.free / lot.capacity >= .3 ? 'free' : lot.free / lot.capacity >= .1 ? 'filling' : 'full'}`}>{lot.free === null ? 'Data outdated' : lot.free / lot.capacity >= .3 ? 'Free' : lot.free / lot.capacity >= .1 ? 'Filling' : 'Full'}</span></div><div className="lot-number">{lot.free === null ? '—' : lot.free} <span>free of {lot.capacity}</span></div><p>Updated {lot.updated} · Source: camera detection (AI)</p>{lot.free === null && <p className="stale-note">No fresh camera data. Last value may be inaccurate.</p>}<button className="primary full" onClick={() => switchPage('Parking')}>All parking lots</button></div>
-      </>}
-      {page === 'Parking' && <section className="page-content"><PageHeader title="Parking" action={<button className="text-action" onClick={() => switchPage('Map')}>Show on map <ArrowUpRight size={15}/></button>}/><div className="legend-row"><span><i className="dot free-dot"/> Free ≥ 30%</span><span><i className="dot filling-dot"/> Filling 10–30%</span><span><i className="dot full-dot"/> Full &lt; 10%</span></div><div className="filter-pills">{['All','Free','Filling','Full','Data outdated'].map(f => <button key={f} className={parkingFilter === f ? 'active' : ''} onClick={() => setParkingFilter(f)}>{f}</button>)}</div><div className="stack">{filteredParking.map(p => <ParkingCard key={p.id} lot={p} onMap={() => {setSelectedLot(p.id);setPage('Map');}} />)}</div><div className="section-title">Occupied today <span>Illustrative camera history</span></div><div className="chart-card"><div className="bar-chart">{lot.history.map((n,i) => <div className="bar-col" key={i}><div className="bar" style={{height:`${Math.max(10,n/120*100)}%`}}/><small>{['06:00','09:00','12:00','15:00','Now'][i]}</small></div>)}</div></div></section>}
-      {page === 'Hazards' && <section className="page-content"><PageHeader title="Hazards" action={<button className="primary small" onClick={openReport}><Plus size={16}/> Report a hazard</button>}/><div className="filter-pills">{['All','Flood','Icy','Air quality','Construction'].map(f => <button key={f} className={hazardFilter === f ? 'active' : ''} onClick={() => setHazardFilter(f)}>{f}</button>)}</div><div className="stack">{filteredHazards.map(h => <HazardCard key={h.id} hazard={h}/>)}</div></section>}
-      {page === 'Weather' && <section className="page-content"><PageHeader title="Weather"/><div className="weather-hero"><div><span className="eyebrow">ASTANA · WEATHER ALERT</span><h2>Strong wind alert</h2><p>Gusts up to 17 m/s expected from 18:00.</p><span className="source-line">Weather rule engine · Updated 23 Oct, 16:55</span></div><Wind size={64} strokeWidth={1.4}/></div><div className="weather-metrics"><div><Thermometer/><span>Temperature</span><strong>−2°C</strong></div><div><Wind/><span>Wind gusts</span><strong>17 m/s</strong></div><div><Cloud/><span>Conditions</span><strong>Cloudy</strong></div></div><div className="info-card"><h3>Safety guidance</h3><ul><li>Secure loose objects on balconies.</li><li>Avoid open areas during strong gusts.</li><li>Allow extra time for outdoor travel.</li></ul><p className="muted">Weather values are sample data for the prototype, not a live forecast.</p></div></section>}
-      {page === 'Events' && <section className="page-content"><PageHeader title="Events" action={<button className="primary small" onClick={() => notify('Event submission form is planned for the next iteration.')}><Plus size={16}/> Submit event</button>}/><div className="filter-pills">{['All','Approved','Pending'].map(f => <button key={f} className={eventFilter === f ? 'active' : ''} onClick={() => setEventFilter(f)}>{f}</button>)}</div><div className="stack">{events.filter(e => eventFilter === 'All' || e.status === eventFilter).map(e => <EventCard key={e.id} event={e}/>)}</div></section>}
-      {page === 'Moderation' && <section className="page-content"><PageHeader title="Moderation" action={<span className="admin-label"><ShieldCheck size={15}/> Administrator</span>}/><p className="muted">Hazard reports and events awaiting review ({hazards.filter(h => h.status === 'Pending').length + events.filter(e => e.status === 'Pending').length})</p><h3 className="subheading">Hazard reports</h3><div className="stack">{hazards.filter(h => h.status === 'Pending').map(h => <div className="moderation-card" key={h.id}><div className="moderation-top"><span className={`tag ${categoryClass(h.category)}`}>{h.category}</span><span className="pending">Pending</span></div><strong>{h.title}</strong><p>{h.source} · {h.date} · {h.photo ? 'photo attached' : 'no photo'}</p><div className="moderation-actions"><button className="approve" onClick={() => decideHazard(h.id,'Approved')}><Check size={16}/> Approve</button><button className="reject" onClick={() => decideHazard(h.id,'Rejected')}><X size={16}/> Reject</button></div></div>)}</div><h3 className="subheading">Events</h3><div className="stack">{events.filter(e => e.status === 'Pending').map(e => <div className="moderation-card" key={e.id}><div className="moderation-top"><span className="tag event-tag">Event</span><span className="pending">Pending</span></div><strong>{e.name}</strong><p>{e.place} · {e.date}, {e.time} · {e.category} · {e.outdoors ? 'outdoor' : 'indoor'}</p><p>Organizer: {e.organizer} · submitted 23 Oct, 13:15</p><div className="moderation-actions"><button className="approve" onClick={() => decideEvent(e.id,'Approved')}><Check size={16}/> Approve</button><button className="reject" onClick={() => decideEvent(e.id,'Rejected')}><X size={16}/> Reject</button></div></div>)}</div><button className="secondary full spaced" onClick={() => {setPage('Hazards');setHazardFilter('All');}}>Open public hazard list</button></section>}
-      {page === 'Report a hazard' && <section className="page-content"><PageHeader title="Report a hazard" action={<button className="text-action" onClick={() => switchPage('Hazards')}>Cancel</button>}/>{reportSent ? <div className="success-card"><span className="success-icon"><Check size={25}/></span><h2>Report sent</h2><p>Your report is waiting for administrator review. It will appear publicly after approval.</p><button className="primary full" onClick={() => switchPage('Hazards')}>Back to hazards</button></div> : <div className="form-card"><label className="field-label">1. Category</label><div className="category-grid">{hazardCategories.map(c => <button key={c} className={reportCategory === c ? 'chosen' : ''} onClick={() => setReportCategory(c)}>{c}</button>)}</div><label className="field-label">2. Location</label><button className="location-picker" onClick={() => setReportLocation(v => v || 'Respubliki Ave bridge')}><MapPin size={20}/><span>{reportLocation || 'Tap the map to place a pin'}<small>Astana city map · demo location picker</small></span><Navigation size={17}/></button><input className="text-input" value={reportLocation} onChange={e => setReportLocation(e.target.value)} placeholder="Or enter a street / landmark"/><label className="field-label">3. Description</label><textarea value={reportDescription} onChange={e => setReportDescription(e.target.value)} placeholder="Describe what happened and any safety concerns…" rows={4}/><label className="field-label">4. Photo (optional)</label><button className={`photo-upload ${reportPhoto ? 'has-photo' : ''}`} onClick={() => setReportPhoto(v => !v)}><Camera size={22}/><span>{reportPhoto ? 'Demo photo attached' : 'Add photo'}<small>{reportPhoto ? 'Tap to remove sample attachment' : 'Attach a photo (simulated)'}</small></span><Plus size={18}/></button><button className="primary full send-button" onClick={submitReport}><Send size={17}/> Send report</button><p className="form-note">Reports are checked by an administrator before they appear publicly.</p></div>}</section>}
-    </main>
-    <nav className="bottom-nav">{nav.map(item => <button key={item.name} className={page === item.name ? 'current' : ''} onClick={() => switchPage(item.name)}><item.icon size={21}/><span>{item.name}</span></button>)}</nav>
-    <button className="admin-fab" title="Open administrator moderation" onClick={() => switchPage('Moderation')}><ShieldCheck size={21}/></button>
-    {toast && <div className="toast" role="status"><Check size={17}/>{toast}<button onClick={() => setToast('')} aria-label="Dismiss"><X size={15}/></button></div>}
-  </div>;
+
+  const changeService = (id: ServiceId) => {
+    if (isPhone && id === service && sheet.position !== 'peek') sheet.go('peek');
+    else if (isPhone && sheet.position === 'peek') sheet.go('half');
+    setService(id);
+  };
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setChosenId(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    if (!message) return;
+    const timer = window.setTimeout(() => setMessage(''), 4000);
+    return () => window.clearTimeout(timer);
+  }, [message]);
+
+  const locate = () => {
+    if (!navigator.geolocation) return setMessage(t('map.locateFailed'));
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        const place: Place = [coords.latitude, coords.longitude];
+        setHere(place);
+        if (map) moveTo(map, place, covered(), calm);
+      },
+      () => setMessage(t('map.locateFailed')),
+      { timeout: 8000 },
+    );
+  };
+
+  let summary = t('service.laterSummary');
+  if (service === 'parking') {
+    if (lots) summary = failed ? t('summary.offline') : summaryText(lots);
+    else summary = failed ? t('summary.error') : t('summary.loading');
+  }
+
+  return (
+    <>
+      <main aria-label={t('map.label')}>
+        <CityMap here={here} mapRef={setMap}>
+          {lots?.map((lot) => (
+            <LotMarker key={lot.id} lot={lot} chosen={lot.id === chosenId} near={lot.id === hoveredId} onChoose={() => choose(lot)} />
+          ))}
+        </CityMap>
+      </main>
+
+      <motion.aside
+        ref={panel}
+        className="panel"
+        data-at={sheet.position}
+        {...sheet.dragProps}
+        onPointerUp={sheet.leave}
+        onClickCapture={(event) => sheet.wasDragged() && event.stopPropagation()}
+      >
+        <div className="rail">
+          <Logo />
+          <button type="button" className="icon-btn" aria-label={t('map.wholeCity')} title={t('map.wholeCity')} onClick={() => showWholeCity(!calm)}>
+            <MapIcon {...ICON} />
+          </button>
+        </div>
+        <section className="content" aria-label={t('nav.services')}>
+          <header className="head" onPointerDown={sheet.grab}>
+            <button type="button" className="grabber" aria-label={t('sheet.resize')} onClick={() => sheet.go(sheet.position === 'half' ? 'full' : 'half')}>
+              <i />
+            </button>
+            <div className="title">
+              <h1>{isPhone ? current.name : t('app.name')}</h1>
+              {lots?.some((lot) => lot.source === 'demo') && (
+                <span className="tag" title={t('app.demoHint')}>{t('app.demo')}</span>
+              )}
+            </div>
+            <p className="caption muted" role="status">{summary}</p>
+            <Tabs label={t('nav.services')} tabs={[...SERVICES]} current={service} onChange={changeService} />
+          </header>
+          {service === 'parking' && lots && (
+            <div className="filters">
+              {FILTERS.map(({ id, name }) => (
+                <button key={id} type="button" className="chip" aria-pressed={filter === id} onClick={() => setFilter(id)}>
+                  {name}
+                </button>
+              ))}
+            </div>
+          )}
+          <div
+            className="list"
+            onPointerDown={(event) => sheet.position !== 'full' && sheet.grab(event)}
+            onWheel={(event) => isPhone && event.deltaY > 0 && sheet.position !== 'full' && sheet.go('full')}
+          >
+            {service === 'parking' ? (
+              <ParkingList
+                lots={lots}
+                failed={failed}
+                filter={filter}
+                chosenId={chosenId}
+                scrollTo={isPhone ? 'start' : 'nearest'}
+                onRetry={reload}
+                onShowAll={() => setFilter('all')}
+                onToggle={(lot) => (lot.id === chosenId ? setChosenId(null) : choose(lot))}
+                onHover={setHoveredId}
+              />
+            ) : (
+              <div className="state">
+                <h2>{t('service.later', { name: current.name })}</h2>
+                <p>{t('service.laterText')}</p>
+              </div>
+            )}
+          </div>
+        </section>
+      </motion.aside>
+
+      <div className="tools">
+        <Search lots={lots ?? []} onChoose={choose} />
+        <button type="button" className="icon-btn" aria-label={t('map.locate')} onClick={locate}>
+          <LocateFixed {...ICON} />
+        </button>
+        <div className="zoom">
+          <button type="button" className="icon-btn" aria-label={t('map.zoomIn')} onClick={() => map?.zoomIn()}>
+            <Plus {...ICON} />
+          </button>
+          <button type="button" className="icon-btn" aria-label={t('map.zoomOut')} onClick={() => map?.zoomOut()}>
+            <Minus {...ICON} />
+          </button>
+        </div>
+      </div>
+
+      {message && <p className="toast" role="status">{message}</p>}
+      {chosen && !isPhone && <LotDetail key={chosen.id} lot={chosen} onClose={() => setChosenId(null)} />}
+
+      <nav className="bottom-nav" aria-label={t('nav.services')}>
+        {SERVICES.map(({ id, name, Icon }) => (
+          <button key={id} type="button" aria-current={id === service ? 'page' : undefined} onClick={() => changeService(id)}>
+            <span className="bubble">
+              <Icon {...ICON} />
+            </span>
+            {name}
+          </button>
+        ))}
+      </nav>
+    </>
+  );
 }
-function PageHeader({title, action}: {title:string; action?:React.ReactNode}) { return <div className="page-header"><h1>{title}</h1>{action}</div>; }
-function ParkingCard({lot,onMap}: {lot:ParkingLot;onMap:()=>void}) { const status = lot.free === null ? 'Data outdated' : lot.free/lot.capacity >= .3 ? 'Free' : lot.free/lot.capacity >= .1 ? 'Filling' : 'Full'; return <article className="parking-card"><div className="card-top"><div><h3>{lot.name}</h3><p className="muted">{lot.location}</p></div><span className={`status ${categoryClass(status)}`}>{status}</span></div><div className="lot-number compact">{lot.free === null ? '?' : lot.free}<span> free of {lot.capacity}</span></div><p className="source-line">Updated {lot.updated} · Source: camera detection (AI)</p>{lot.free === null && <p className="stale-note">No fresh data from the camera. Last value (21 free) is 14 min old and may be wrong.</p>}<button className="text-action" onClick={onMap}>Show on map <ArrowUpRight size={15}/></button></article>; }
-function HazardCard({hazard}: {hazard:Hazard}) { return <article className="hazard-card"><div className="card-top"><span className={`tag ${categoryClass(hazard.category)}`}>{hazard.category}</span><span className={`severity ${categoryClass(hazard.severity)}`}>{hazard.severity}</span></div><h3>{hazard.title}</h3><p>{hazard.description}</p><div className="card-meta"><span><MapPin size={14}/>{hazard.area}</span><span><Clock3 size={14}/>{hazard.date}</span></div><p className="source-line">Source: {hazard.source}</p></article>; }
-function EventCard({event}: {event:CityEvent}) { return <article className="event-card"><div className="event-date"><CalendarDays size={20}/><strong>{event.date.split(' ')[0]}</strong><small>{event.date.split(' ')[1]}</small></div><div className="event-body"><div className="card-top"><span className="tag event-tag">{event.category}</span><span className={`status ${event.status === 'Approved' ? 'free' : 'filling'}`}>{event.status}</span></div><h3>{event.name}</h3><p><MapPin size={14}/>{event.place}</p><p><Clock3 size={14}/>{event.time} · {event.outdoors ? 'Outdoor' : 'Indoor'}</p></div></article>; }
-function CityMap({parking, selectedLot, onSelectLot, onOpenHazards}: {parking:ParkingLot[];selectedLot:number;onSelectLot:(n:number)=>void;onOpenHazards:()=>void}) { return <div className="map-area" aria-label="Illustrative Astana city map"><div className="map-grid"><div className="park-block">Presidential Park</div><span className="road-label road-one">Respubliki Ave</span><span className="road-label river-label">Ishim river</span><div className="river"/><div className="icy-zone" onClick={onOpenHazards}><span>Icy · High</span></div><div className="construction-zone"/><button className="map-marker marker-42" onClick={() => onSelectLot(1)} aria-label="Khan Shatyr parking 42 free">{parking[0].free}</button><button className="map-marker marker-18" onClick={() => onSelectLot(2)} aria-label="Esil Boulevard parking 18 free">{parking[1].free}</button><button className="map-marker marker-3" onClick={() => onSelectLot(3)} aria-label="Baiterek parking 3 free">{parking[2].free}</button><button className="map-marker marker-station" onClick={() => onSelectLot(4)} aria-label="Station Square parking data outdated">?</button><button className="hazard-pin" onClick={onOpenHazards}>Flood risk · Medium</button><button className="map-help" onClick={onOpenHazards}><CircleHelp size={24}/></button><span className="poi poi-one">E</span><span className="poi poi-two">E</span><span className="map-number">42</span></div><div className="map-controls"><button onClick={() => onSelectLot(1)}><Plus size={16}/></button><button onClick={() => onSelectLot(2)}><span className="minus">−</span></button></div><div className="map-caption"><MapPin size={13}/> Astana, Kazakhstan <span>Illustrative map · sample data</span></div></div>; }
-export default App;
+
+/** A simple Baiterek: a ball on a trunk that opens towards the ground. */
+function Logo() {
+  return (
+    <svg width="40" height="40" viewBox="0 0 40 40" role="img" aria-label={t('app.name')}>
+      <circle cx="20" cy="20" r="20" fill="var(--ink)" />
+      <circle cx="20" cy="14" r="5" fill="var(--accent)" />
+      <path d="M15 31c3-4 4-7 4-11M25 31c-3-4-4-7-4-11M20 20v11" stroke="#fff" strokeWidth="1.75" strokeLinecap="round" fill="none" />
+    </svg>
+  );
+}
