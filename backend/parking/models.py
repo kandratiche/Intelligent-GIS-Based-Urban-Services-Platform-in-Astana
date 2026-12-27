@@ -15,7 +15,13 @@ class ParkingLot(models.Model):
 
 
 class Camera(models.Model):
+    class Feed(models.TextChoices):
+        FOLDER = "folder"  # a real camera that saves its frames to a folder
+        RECORDING = "recording"  # CNRPark frames played in order, for the demo
+
     lot = models.ForeignKey(ParkingLot, on_delete=models.PROTECT, related_name="cameras")
+    feed = models.CharField(max_length=10, choices=Feed, db_default=Feed.FOLDER)
+    feed_address = models.CharField(max_length=300, db_default="")  # the folder, or "A" or "B"
     slot_map = models.JSONField()  # corners of every parking slot in the frame
     model_version = models.CharField(max_length=100, null=True, blank=True)
     calibrated_at = models.DateTimeField(null=True, blank=True)
@@ -29,6 +35,9 @@ class Camera(models.Model):
                 condition=Q(active=False)
                 | Q(calibrated_at__isnull=False, model_version__isnull=False),
                 name="camera_active_needs_calibration",
+            ),
+            models.CheckConstraint(
+                condition=Q(feed__in=["folder", "recording"]), name="camera_feed_known"
             ),
         ]
 
