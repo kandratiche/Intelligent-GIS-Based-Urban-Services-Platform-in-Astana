@@ -6,6 +6,7 @@
 **/.pytest_cache
 dist
 poc/parking-occupancy/data
+backend/photos
 src/**/*.test.ts
 src/**/*.test.tsx
 docs

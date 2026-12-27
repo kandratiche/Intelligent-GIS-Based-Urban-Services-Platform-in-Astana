@@ -73,7 +73,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: cp .env.example .env
+      - run: sed 's/^DEMO_PASSWORD=.*/DEMO_PASSWORD=only-for-ci/' .env.example > .env
       - run: docker compose up --build --detach --wait --wait-timeout 240
       - run: curl --fail --silent --show-error http://localhost:8080/api/health
       - run: curl --fail --silent --show-error --output /dev/null http://localhost:8080/
@@ -81,6 +81,16 @@ jobs:
         run: |
           docker compose exec -T api python manage.py seed_demo
           curl --fail --silent http://localhost:8080/api/parking/lots | grep "Khan Shatyr lot"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: The main scenario in a browser
+        run: npm run e2e
+        env:
+          DEMO_PASSWORD: only-for-ci
       - name: Smoke test on the migrated database
         run: docker compose exec -T db psql -U astana -d astana -v ON_ERROR_STOP=1 < database/smoke_test.sql
       - if: failure()
