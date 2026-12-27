@@ -1,0 +1,84 @@
+body { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 24px; min-height: 100%; height: auto; padding: 12px; max-width: 1600px; margin: 0 auto; }
+
+.side { position: sticky; top: 12px; height: calc(100dvh - 24px); display: flex; flex-direction: column; padding: 16px 12px 12px; border-radius: var(--r-panel); background: var(--surface); }
+.brand { display: grid; grid-template-columns: 40px 1fr; align-items: center; gap: 12px; padding: 0 4px; }
+.brand strong { display: block; font-weight: 500; }
+#menu { position: relative; flex: 1; margin-top: 8px; }
+#menu h2 { padding: 24px 12px 8px; font-weight: 400; }
+#menu button { position: relative; display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 16px 0 12px; border-radius: 22px; text-align: left; font-weight: 500; transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), transform var(--t-base) var(--ease-out); }
+#menu button:active { transform: scale(0.98); transition-duration: var(--t-press); }
+#menu button .count { color: var(--muted); font-size: var(--text-caption); font-weight: 400; transition: color var(--t-fast) var(--ease-out); }
+#menu button[aria-current="true"] { background: var(--ink); color: #fff; }
+#menu button[aria-current="true"] .count { color: #fff; }
+@media (hover: hover) { #menu button:hover:not([aria-current="true"]) { background: var(--surface-2); } }
+
+main { display: grid; grid-template-columns: minmax(0, 1fr) 376px; gap: 12px; align-content: start; padding: 8px 12px 12px 0; }
+.top { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; min-height: 56px; }
+.top h1 { font-size: 22px; line-height: 28px; }
+
+.tiles { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1.45fr; gap: 12px; }
+.tile { display: grid; grid-template-rows: auto 1fr auto; min-height: 152px; padding: 20px 24px; border-radius: var(--r-panel); background: var(--surface); }
+.tile header { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
+.tile h2 { font-size: var(--text-body); line-height: 20px; }
+.tile .caption { color: var(--muted); }
+.figure { align-self: end; margin: 8px 0 4px; font-size: var(--text-number); line-height: 52px; font-weight: 500; letter-spacing: -0.04em; }
+.figure small { font-size: var(--text-body); font-weight: 400; letter-spacing: 0; color: var(--muted); }
+.tile.accent { background: var(--accent); }
+.tile.accent .caption { color: var(--ink); }
+/* Hatching means missing data here too. */
+.tile.hatched { position: relative; overflow: hidden; }
+.tile.hatched::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 72px; background: var(--hatch); opacity: var(--shown, 0); transition: opacity var(--t-base) var(--ease-out); }
+
+.block { padding: 20px 8px 8px; border-radius: var(--r-panel); background: var(--surface); outline-offset: -2px; }
+.block > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 16px 16px; }
+.block > header .caption { margin-top: 4px; }
+.queue .tabs { width: 304px; }
+.queue { align-self: start; }
+.right { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
+
+#queue > * + * { margin-top: 8px; }
+#queue .card { position: relative; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.row .card-head { min-height: 76px; }
+.actions { display: flex; gap: 8px; padding-right: 16px; }
+/* Only the opened record has a black button, so the eye knows where the decision is. */
+.card:not(.open) .actions .btn { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.review { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; }
+.review .facts { grid-template-columns: 1fr 1fr; margin-top: 16px; }
+.review .facts dd { font-size: var(--text-caption); line-height: 16px; }
+.review label { display: block; margin-top: 16px; font-size: var(--text-caption); line-height: 16px; color: var(--muted); }
+.review input { display: block; width: 100%; height: 44px; margin-top: 8px; padding: 0 16px; border: 0; border-radius: var(--r-inner); background: var(--surface-2); color: var(--ink); font-size: var(--text-body); }
+.mini-map { height: 212px; border-radius: var(--r-inner); overflow: hidden; background: #E4E2DD; font: inherit; z-index: 0; }
+.mini-map .leaflet-tile-pane { filter: grayscale(1) contrast(0.62) brightness(1.24) sepia(0.05); }
+.mini-map .leaflet-control-attribution { font: 400 11px/16px var(--font); color: var(--muted); padding: 0 8px; }
+.pin { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--ink); color: #fff; outline: 2px solid #fff; }
+.date { display: grid; place-items: center; align-content: center; width: 40px; height: 48px; border-radius: var(--r-inner); background: var(--surface); font-weight: 500; line-height: 18px; }
+.date small { font-size: 12px; line-height: 14px; font-weight: 400; color: var(--muted); }
+.card.open .date { background: var(--surface-2); }
+
+#camera-list li, #done li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 8px 16px; }
+#camera-list li + li, #done li + li { border-top: 1px solid var(--line); }
+#camera-list strong, #done strong { display: block; font-weight: 500; }
+#done strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#done li > span:first-child { min-width: 0; }
+#done .btn { min-height: 44px; padding: 0 16px; font-size: var(--text-caption); }
+
+.limit { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 0 16px 12px; }
+.stepper { display: flex; align-items: center; gap: 12px; }
+.stepper .icon-btn { background: var(--surface-2); }
+.stepper .figure { margin: 0; min-width: 104px; text-align: center; font-size: 40px; line-height: 44px; }
+
+@media (max-width: 1240px) { main { grid-template-columns: minmax(0, 1fr); } .review { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) {
+  body { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .side { position: static; height: auto; }
+  main { padding: 0; }
+  .top { padding: 0 8px; }
+  .tiles { grid-template-columns: 1fr; }
+  .tile { min-height: 0; }
+  .block > header { flex-wrap: wrap; }
+  .queue .tabs { width: 100%; }
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .actions { padding: 0 16px 16px; }
+  .actions .btn { flex: 1; }
+}

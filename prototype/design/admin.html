@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moderation, Astana City Map</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <aside class="side">
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#111"/><circle cx="20" cy="14" r="5" fill="#D8F34E"/><path d="M15 31c3-4 4-7 4-11M25 31c-3-4-4-7-4-11M20 20v11" stroke="#fff" stroke-width="1.75" stroke-linecap="round" fill="none"/></svg>
+      <span><strong>Astana City Map</strong><span class="caption muted">Administrator</span></span>
+    </div>
+    <nav id="menu" aria-label="Moderation">
+      <h2 class="caption muted">Waiting for review</h2>
+      <button type="button" data-show="all"></button>
+      <button type="button" data-show="hazards"></button>
+      <button type="button" data-show="events"></button>
+      <h2 class="caption muted">City data</h2>
+      <button type="button" data-jump="cameras"></button>
+      <button type="button" data-jump="wind"></button>
+    </nav>
+    <a class="btn quiet" href="index.html">City map <span class="arrow" data-icon="arrow-right"></span></a>
+  </aside>
+
+  <main>
+    <header class="top">
+      <div><h1>Moderation</h1><p class="muted" id="now"></p></div>
+      <span class="tag">Demo data</span>
+    </header>
+
+    <section class="tiles" aria-label="Overview">
+      <div class="tile accent"><header><h2>Waiting for review</h2></header><p class="figure"><span class="flip" id="n-waiting"></span></p><p class="caption" id="t-waiting"></p></div>
+      <div class="tile hatched"><header><h2>Cameras without fresh data</h2></header><p class="figure"><span class="flip" id="n-old"></span></p><p class="caption" id="t-old"></p></div>
+      <div class="tile"><header><h2>Wind alert</h2><span class="tag high" id="wind-active">Active</span></header><p class="figure"><span class="flip" id="n-wind"></span> <small id="u-wind"></small></p><p class="caption" id="t-wind"></p></div>
+    </section>
+
+    <section class="block queue" aria-labelledby="queue-title">
+      <header><div><h2 id="queue-title">Review queue</h2><p class="caption muted">Nothing is public before you approve it</p></div>
+        <div class="tabs" id="kinds" role="tablist" aria-label="Kind of record" style="--count:3"><i class="plate"></i></div></header>
+      <div id="queue" role="tabpanel"></div>
+    </section>
+
+    <div class="right">
+      <section class="block" id="cameras" tabindex="-1" aria-labelledby="cameras-title"><header><div><h2 id="cameras-title">Cameras</h2><p class="caption muted">Outdated after 10 minutes without a reading</p></div></header><ul id="camera-list"></ul></section>
+      <section class="block" id="wind" tabindex="-1" aria-labelledby="wind-title"><header><div><h2 id="wind-title">Wind alert limit</h2><p class="caption muted" id="wind-note" aria-live="polite"></p></div></header>
+        <div class="limit">
+          <div class="stepper"><button type="button" class="icon-btn" data-step="-1" aria-label="Lower the limit"></button><p class="figure"><span class="flip" id="limit"></span> <small>m/s</small></p><button type="button" class="icon-btn" data-step="1" aria-label="Raise the limit"></button></div>
+          <span id="save"></span>
+        </div></section>
+      <section class="block" aria-labelledby="done-title"><header><div><h2 id="done-title">Decisions today</h2><p class="caption muted">Every decision is kept with its time</p></div></header><ul id="done"></ul></section>
+    </div>
+  </main>
+
+  <script src="vendor/leaflet.js"></script>
+  <script src="vendor/motion.js"></script>
+  <script src="icons.js"></script>
+  <script src="data.js"></script>
+  <script src="motion-helpers.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

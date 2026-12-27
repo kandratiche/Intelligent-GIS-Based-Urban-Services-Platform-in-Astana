@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Astana City Map</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="vendor/leaflet.css">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="map.css">
+</head>
+<body>
+  <div id="map" aria-label="Map of Astana"></div>
+
+  <button type="button" class="alert" id="alert" hidden></button>
+
+  <aside class="panel" id="panel" data-at="half">
+    <nav class="rail" aria-label="Tools">
+      <svg class="mark" width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Astana City Map">
+        <circle cx="20" cy="20" r="20" fill="#111"/>
+        <circle cx="20" cy="14" r="5" fill="#D8F34E"/>
+        <path d="M15 31c3-4 4-7 4-11M25 31c-3-4-4-7-4-11M20 20v11" stroke="#fff" stroke-width="1.75" stroke-linecap="round" fill="none"/>
+      </svg>
+      <span class="grow"></span>
+      <button type="button" class="icon-btn" id="whole-city" data-tip="Whole city" aria-label="Show the whole city"></button>
+      <button type="button" class="icon-btn" id="new-report" data-tip="Report a hazard" aria-label="Report a hazard"></button>
+      <button type="button" class="icon-btn" id="my-reports" data-tip="My reports" aria-label="My reports"></button>
+      <span class="grow"></span>
+      <a class="icon-btn" id="moderation" href="admin.html" data-tip="Moderation" aria-label="Moderation"></a>
+    </nav>
+
+    <section class="content" aria-label="City services">
+      <header class="head" id="head">
+        <button type="button" class="grabber" id="grabber" aria-label="Resize the panel"><i></i></button>
+        <div class="title">
+          <h1 id="title">Astana City Map</h1>
+          <span class="tag" title="Recorded or invented data, not the real Astana">Demo data</span>
+        </div>
+        <p class="caption muted" id="summary" aria-live="polite"></p>
+        <div class="tabs" id="tabs" role="tablist" aria-label="Services"><i class="plate"></i></div>
+      </header>
+      <div class="filters" id="filters"></div>
+      <div class="list" id="list" role="tabpanel"></div>
+    </section>
+  </aside>
+
+  <div class="tools">
+    <button type="button" class="icon-btn" id="search-btn" aria-label="Search" aria-expanded="false" aria-controls="search"></button>
+    <button type="button" class="icon-btn" id="layers-btn" aria-label="Layers" aria-expanded="false" aria-controls="layers"></button>
+    <button type="button" class="icon-btn" id="locate" aria-label="My location"></button>
+    <div class="zoom">
+      <button type="button" class="icon-btn" id="zoom-in" aria-label="Zoom in"></button>
+      <button type="button" class="icon-btn" id="zoom-out" aria-label="Zoom out"></button>
+    </div>
+    <div class="popover" id="search" hidden>
+      <label class="search-field"><span class="visually-hidden">Search</span><input id="search-input" type="search" placeholder="Search" autocomplete="off"></label>
+      <ul id="search-results"></ul>
+    </div>
+    <div class="popover" id="layers" hidden></div>
+  </div>
+
+  <p class="toast" id="toast" role="status" hidden></p>
+  <section class="detail" id="detail" aria-label="Details" hidden></section>
+  <nav class="bottom-nav" id="bottom-nav" aria-label="Services"></nav>
+
+  <script src="vendor/leaflet.js"></script>
+  <script src="vendor/motion.js"></script>
+  <script src="icons.js"></script>
+  <script src="data.js"></script>
+  <script src="motion-helpers.js"></script>
+  <script src="map.js"></script>
+</body>
+</html>

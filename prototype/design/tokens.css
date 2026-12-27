@@ -1,0 +1,35 @@
+/* Every colour, size and time of the design. The app will import this file as it is. */
+@font-face { font-family: "Onest"; src: url("fonts/onest-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Onest"; src: url("fonts/onest-cyrillic-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0301, U+0401-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Onest"; src: url("fonts/onest-cyrillic-ext-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0492-04AF, U+04B2-04FF, U+20B4; }
+
+:root {
+  --bg: #E9E6E0;
+  --surface: #FFFFFF;
+  --surface-2: #F3F1EC;
+  --ink: #111111;
+  --muted: #66635C;
+  --line: #DEDAD2;
+  --accent: #D8F34E;
+  --accent-press: #C9E43D;
+  --danger: #A63D28;
+
+  /* One meaning in the whole product: there is no data here, or it is too old. */
+  --hatch: repeating-linear-gradient(135deg, #B9B4AA 0 1px, transparent 1px 6px);
+
+  --font: "Onest", system-ui, sans-serif;
+  --text-number: 48px;
+  --text-title: 20px;
+  --text-body: 15px;
+  --text-caption: 13px;
+
+  --r-panel: 28px;
+  --r-card: 20px;
+  --r-inner: 12px;
+  --shadow-panel: 0 8px 24px rgb(17 17 17 / 0.07);
+
+  --t-press: 100ms;
+  --t-fast: 160ms;
+  --t-base: 240ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
