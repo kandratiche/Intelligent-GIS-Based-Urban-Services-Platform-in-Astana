@@ -6,6 +6,7 @@ import 'leaflet/dist/leaflet.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/app.css';
+import './styles/forms.css';
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(

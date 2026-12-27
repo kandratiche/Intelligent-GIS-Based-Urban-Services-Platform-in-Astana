@@ -1,6 +1,6 @@
 import L from 'leaflet';
 import { useEffect, type ReactNode } from 'react';
-import { MapContainer, Marker, TileLayer, useMap } from 'react-leaflet';
+import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet';
 import { t } from '../i18n';
 
 export type Place = [lat: number, lng: number];
@@ -12,25 +12,37 @@ const HERE = L.divIcon({ className: '', html: '<div class="me"></div>', iconSize
 interface Props {
   here: Place | null;
   mapRef: (map: L.Map | null) => void;
+  /** Set while the citizen chooses the place of a report. */
+  onPick: ((place: Place) => void) | null;
   children: ReactNode;
 }
 
-export function CityMap({ here, mapRef, children }: Props) {
+export function CityMap({ here, mapRef, onPick, children }: Props) {
   return (
     <MapContainer ref={mapRef} className="map" center={ASTANA} zoom={12} zoomControl={false}>
-      <TileLayer url={TILES} attribution={ATTRIBUTION} maxZoom={19} />
-      <PlainAttribution />
+      <BaseMap />
+      {onPick && <PickPlace onPick={onPick} />}
       {children}
       {here && <Marker position={here} icon={HERE} title={t('map.here')} />}
     </MapContainer>
   );
 }
 
-/** Leaves only the authors of the map in the corner, without the name of the library. */
-function PlainAttribution() {
+/** The tiles and their authors, without the name of the library in the corner. */
+export function BaseMap() {
   const map = useMap();
   useEffect(() => {
     map.attributionControl.setPrefix(false);
+  }, [map]);
+  return <TileLayer url={TILES} attribution={ATTRIBUTION} maxZoom={19} />;
+}
+
+function PickPlace({ onPick }: { onPick: (place: Place) => void }) {
+  const map = useMapEvents({ click: ({ latlng }) => onPick([latlng.lat, latlng.lng]) });
+  useEffect(() => {
+    const box = map.getContainer();
+    box.classList.add('placing');
+    return () => box.classList.remove('placing');
   }, [map]);
   return null;
 }
@@ -41,6 +53,16 @@ export interface Covered {
   right: number;
   top: number;
   bottom: number;
+}
+
+/** The place in the middle of the free part of the map. */
+export function middleOf(map: L.Map, covered: Covered): Place {
+  const { x, y } = map.getSize();
+  const { lat, lng } = map.containerPointToLatLng([
+    (covered.left + x - covered.right) / 2,
+    (covered.top + y - covered.bottom) / 2,
+  ]);
+  return [lat, lng];
 }
 
 /** Bring a place to the middle of the free part of the map. */

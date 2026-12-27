@@ -1,11 +1,9 @@
-import L from 'leaflet';
 import { motion, useReducedMotion } from 'motion/react';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { Marker } from 'react-leaflet';
+import { useState } from 'react';
 import type { Lot } from '../api';
 import { t } from '../i18n';
 import { FlipNumber } from './FlipNumber';
+import { MapMarker } from './MapMarker';
 
 interface Props {
   lot: Lot;
@@ -14,43 +12,18 @@ interface Props {
   onChoose: () => void;
 }
 
-/** Leaflet owns the place of the marker, React draws what is inside it. */
 export function LotMarker({ lot, chosen, near, onChoose }: Props) {
-  const marker = useRef<L.Marker>(null);
-  const [box] = useState(() => document.createElement('div'));
-  const icon = useMemo(() => L.divIcon({ className: 'marker-box', html: box, iconSize: [44, 44] }), [box]);
   const label =
     lot.free === null
       ? t('lot.markerOutdated', { name: lot.name })
       : t('lot.marker', { name: lot.name, free: lot.free, capacity: lot.capacity, status: t(`status.${lot.status}`) });
-
-  useEffect(() => {
-    marker.current?.getElement()?.setAttribute('aria-label', label);
-  }, [label]);
-
   return (
-    <>
-      <Marker
-        ref={marker}
-        position={[lot.lat, lot.lng]}
-        icon={icon}
-        zIndexOffset={chosen ? 1000 : 0}
-        riseOnHover
-        eventHandlers={{
-          click: onChoose,
-          keypress: (event) => {
-            if (event.originalEvent.key === 'Enter') onChoose();
-          },
-        }}
-      />
-      {createPortal(
-        <div className={`marker ${lot.status} ${chosen ? 'chosen' : ''} ${near ? 'near' : ''}`}>
-          <FlipNumber value={lot.free ?? '?'} />
-          <Wave value={lot.free} />
-        </div>,
-        box,
-      )}
-    </>
+    <MapMarker at={[lot.lat, lot.lng]} label={label} level={chosen ? 2000 : 500} onChoose={onChoose}>
+      <div className={`marker ${lot.status} ${chosen ? 'chosen' : ''} ${near ? 'near' : ''}`}>
+        <FlipNumber value={lot.free ?? '?'} />
+        <Wave value={lot.free} />
+      </div>
+    </MapMarker>
   );
 }
 

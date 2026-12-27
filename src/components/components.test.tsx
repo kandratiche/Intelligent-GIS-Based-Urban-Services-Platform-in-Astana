@@ -1,7 +1,9 @@
 import { renderToString } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import type { Lot } from '../api';
-import { LotDetail } from './LotDetail';
+import type { Hazard, Lot, OwnReport } from '../api';
+import { NO_FILTER } from '../hazards';
+import { LotDetail } from './Detail';
+import { HazardList } from './HazardList';
 import { ParkingList } from './ParkingList';
 import { StatusTag } from './StatusTag';
 
@@ -48,4 +50,41 @@ test('loading, error and empty states', () => {
   expect(list({ lots: null, failed: true })).toContain('The data did not load');
   expect(list({ filter: 'full' })).toContain('No parking lot has the status Full');
   expect(list({ lots: [] })).toContain('Parking lots appear here');
+});
+
+const hazard: Hazard = {
+  id: 7, category: 'flood', severity: 'high', text: 'Water in the underpass', lat: 51, lng: 71, has_photo: true, created_at: '2027-01-15T14:02:00+05:00',
+};
+const poll = <T,>(data: T | null, failed = false) => ({ data, at: 0, failed, reload: async () => undefined });
+const hazardList = (props: Partial<Parameters<typeof HazardList>[0]>) =>
+  html(
+    <HazardList
+      hazards={poll([hazard])} reports={poll<OwnReport[]>([])} mine={false} filter={NO_FILTER} chosenId={null} scrollTo="nearest"
+      onReport={() => undefined} onShowAll={() => undefined} onToggle={() => undefined} onHover={() => undefined}
+      {...props}
+    />,
+  );
+
+test('FR-11: a hazard card shows text, category, time, severity and the photo', () => {
+  const page = hazardList({ chosenId: 7 });
+  for (const text of ['Water in the underpass', 'Flood, 15 Jan, 14:02', 'High', '/api/hazards/7/photo']) expect(page).toContain(text);
+});
+
+test('AT-10: an own report shows its status and the reason of the decision', () => {
+  const report: OwnReport = { ...hazard, status: 'rejected', decision: 'withdraw', reason: 'The water is gone' };
+  const page = hazardList({ mine: true, reports: poll([report]), chosenId: 7 });
+  for (const text of ['Withdrawn', 'An administrator took it off', 'The water is gone']) expect(page).toContain(text);
+});
+
+test('hazards have loading, error and empty states', () => {
+  expect(hazardList({ hazards: poll<Hazard[]>(null) })).toContain('skeleton');
+  expect(hazardList({ hazards: poll<Hazard[]>(null, true) })).toContain('The data did not load');
+  expect(hazardList({ hazards: poll<Hazard[]>([]) })).toContain('There are no approved reports now');
+  expect(hazardList({ filter: { category: 'ice', severity: 'all' } })).toContain('Nothing matches these filters');
+  expect(hazardList({ mine: true })).toContain('You have not sent a report yet');
+});
+
+test('text of a report cannot add HTML to the page', () => {
+  const page = hazardList({ hazards: poll([{ ...hazard, text: '<img src=x onerror=alert(1)>' }]) });
+  expect(page).not.toContain('<img src=x');
 });
