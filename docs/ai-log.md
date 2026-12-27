@@ -1,0 +1,12 @@
+# AI log
+
+The course asks us to keep key prompts in the repository. The log that the PA2 report mentions was not in the repository on 26 December 2026, so this file starts from that day. Older entries have to be added by the team.
+
+| Date | Tool | Prompt, shortened | What was done |
+|---|---|---|---|
+| 26 Dec 2026 | Claude Code (Claude Opus 5.6) | "Make a prototype of the system" with the stage plan, then "Rebuild from the report, measure the accuracy from zero" | Rebuilt `docs/pa2`, `database/schema.sql`, `database/smoke_test.sql` and `poc/parking-occupancy` from `PA2_Report.docx`. Measured the model again on CNRPark. The numbers differ from Table 6 of the report, see `poc/parking-occupancy/README.md`. |
+| 26 Dec 2026 | Claude Code (Claude Opus 5.6) | "Do stage 0: Docker Compose, Django, migrations, CI" | Wrote `backend/`, the Docker files, the CI workflow, the tests and `docs/explain/stage-0.md`. Checked without Docker on a temporary PostGIS. |
+| 26 Dec 2026 | Claude Code (Claude Opus 5.6), skills unslop and apple-design | "Redesign the UI like in these two references" with the design section of the brief | Made the clickable mockup in `prototype/design/`: map for computer and phone, administrator screen. `src/` is not changed, the team has not approved the mockup yet. |
+| 26 Dec 2026 | Claude Code (Claude Opus 5.6) | "Move the mockup to src and show parking from the API" after the approval of the mockup | Stage 1: frame sources, `run_occupancy`, `seed_demo`, parking API, new React client, tests AT-02 to AT-05, `docs/explain/stage-1.md`. The old client was deleted, it stays in the Git history. |
+| 26 Dec 2026 | Claude Code (Claude Opus 5.6) | "Make a report in PDF for the MTR document, Times New Roman, black text only, no design" | Wrote `docs/mtr/MTR_Report.pdf` and the same text as `MTR_Report.docx`. The plan and the risks come from the PA2 report, the test results from a new run on the same day. The estimates for R-05, R-11, R-12 and R-13 were proposed by the tool, the team has to confirm them. |
+| 27 Dec 2026 | Claude Code (Claude Opus 5.6) | "Do stage 2: hazards, accounts, moderation", then "divide what each of the three of us commits" | Accounts, hazard reports with photos, moderation, administrator screen, tests AT-07 to AT-11 and AT-18, a browser test with Playwright, `docs/explain/stage-2.md`. Divided the files into pull requests by the owners of the backlog items in PA2. Updated the MTR report. |
