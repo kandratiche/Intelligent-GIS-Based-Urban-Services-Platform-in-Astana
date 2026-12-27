@@ -6,16 +6,16 @@ Intelligent GIS-based urban services platform for Astana: free parking places, h
 
 | Stage | Content | State |
 |---|---|---|
-| 0 | Docker Compose, database, health check, CI | code written, not yet started in Docker |
-| 1 | Parking from the camera to the map, new interface | works without Docker, not yet started in Docker |
-| 2 | Hazards, accounts, moderation | not started |
+| 0 | Docker Compose, database, health check, CI | works, checked in CI |
+| 1 | Parking from the camera to the map, new interface | works |
+| 2 | Hazards, accounts, moderation | works |
 | 3 | Weather | not started |
 | 4 | Events | not started |
 | 5 | Preparation for the demo | not started |
 
 **The parking numbers are a demo.** They are counted by our model on CNRPark recordings of a car park in Italy (July 2015), and the points stand on the map of Astana. The interface marks them as "Demo data". Do not use them to look for a real parking place.
 
-Hazards, events and weather are not connected yet, their tabs say so.
+The hazard reports of the demonstration are examples, their text begins with "Example". Events and weather are not connected yet, their tabs say so.
 
 ## Start
 
@@ -35,6 +35,14 @@ docker compose up --build
 ```bash
 docker compose exec worker python -m occupancy.dataset
 docker compose exec api python manage.py seed_demo
+```
+
+For the hazard reports set `DEMO_PASSWORD` in `.env` before `docker compose up`. Then `seed_demo` also creates `citizen@example.test` and `admin@example.test` with this password and four example reports. The administrator screen is at http://localhost:8080/moderation.
+
+On a real server leave `DEMO_PASSWORD` empty, set `DJANGO_HTTPS_ONLY=true` and create the first administrator with a command. It asks for the password:
+
+```bash
+docker compose exec api python manage.py create_admin name@example.org
 ```
 
 The worker reads the cameras every 5 minutes. For a live demo set `OCCUPANCY_INTERVAL_SECONDS=20` in `.env`. The page asks for new numbers every 15 seconds.
@@ -61,6 +69,10 @@ docker compose exec -T db psql -U astana -d astana -v ON_ERROR_STOP=1 < database
 npm ci
 npm test
 
+# main scenario in a browser, needs the running system with demo data
+npx playwright install chromium
+DEMO_PASSWORD=the-password-from-.env npm run e2e
+
 # parking model, needs Python 3.12
 cd poc/parking-occupancy
 pip install -r requirements.txt
@@ -75,7 +87,11 @@ CI runs all of them on every pull request (`.github/workflows/ci.yml`).
 backend/                 Django: API, models, migrations, worker
 backend/core/limits.py   every limit of the project
 backend/parking/         frame sources, reading of a camera, parking API
+backend/accounts/        registration, sign-in, roles
+backend/hazards/         reports and photos
+backend/moderation/      review queue and decisions
 poc/parking-occupancy/   counts free places from a camera frame, no Django inside
+e2e/                     main scenario in a browser (Playwright)
 src/                     React client, texts in src/i18n, design variables in src/styles/tokens.css
 prototype/design/        approved mockup, pictures in prototype/screens/
 database/                data model from PA2 and the test of its rules

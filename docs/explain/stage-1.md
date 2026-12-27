@@ -42,7 +42,7 @@
 
 ## Что не работает и что не проверено
 
-- Docker Compose и CI не запускались. Проверка шла без Docker на PostgreSQL 19 с PostGIS 3.7.
+- На своём компьютере проверка шла без Docker, на PostgreSQL 19 с PostGIS 3.7. Docker Compose и PostgreSQL 16 проверяет CI на GitHub.
 - `FolderCamera` проверена на нарисованных кадрах. Настоящих кадров из Астаны ещё нет.
 - Калибровку камеры через интерфейс (FR-06, AT-06) этап не включает. `seed_demo` включает камеры сразу.
 - На камере B модель выполняет NFR-01 не всегда, см. `poc/parking-occupancy/README.md`.

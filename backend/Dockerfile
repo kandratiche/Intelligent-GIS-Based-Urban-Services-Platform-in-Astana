@@ -20,7 +20,9 @@ RUN python -c "from occupancy.features import load_network; load_network()"
 # The backend tests run the smoke test from here.
 COPY database /app/database
 
-# The recorded frames are downloaded into this folder, see README.
-RUN useradd --create-home app && mkdir -p /app/poc/parking-occupancy/data && chown app /app/poc/parking-occupancy/data
+# Two folders that the program writes to: the recorded frames, see README, and the photos of reports.
+RUN useradd --create-home app \
+    && mkdir -p /app/poc/parking-occupancy/data /app/photos \
+    && chown app /app/poc/parking-occupancy/data /app/photos
 USER app
 CMD ["gunicorn", "config.wsgi", "--bind", "0.0.0.0:8000", "--workers", "2"]

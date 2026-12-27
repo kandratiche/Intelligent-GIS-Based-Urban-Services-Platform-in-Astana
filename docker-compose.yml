@@ -22,11 +22,16 @@ services:
       dockerfile: backend/Dockerfile
     image: astana-backend
     command: sh -c "python manage.py migrate --noinput && exec gunicorn config.wsgi --bind 0.0.0.0:8000 --workers 2"
+    volumes:
+      - photos:/app/photos
     environment: &backend-environment
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Copy .env.example to .env first}
       DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
       DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-http://localhost:8080}
       DJANGO_DEBUG: ${DJANGO_DEBUG:-false}
+      DJANGO_HTTPS_ONLY: ${DJANGO_HTTPS_ONLY:-false}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      PHOTO_DIR: /app/photos
       OCCUPANCY_INTERVAL_SECONDS: ${OCCUPANCY_INTERVAL_SECONDS:-300}
       POSTGRES_HOST: db
       POSTGRES_DB: ${POSTGRES_DB:-astana}
@@ -83,3 +88,4 @@ services:
 volumes:
   db-data:
   camera-data:
+  photos:
