@@ -28,6 +28,8 @@ class User(AbstractBaseUser):
     role = models.CharField(max_length=20, choices=Role, db_default=Role.CITIZEN)
     language = models.CharField(max_length=2, choices=Language, db_default=Language.ENGLISH)
     created_at = models.DateTimeField(db_default=Now())
+    # Consent to the processing of personal data. Empty for accounts made by a command.
+    consented_at = models.DateTimeField(null=True, blank=True)
     last_login = None  # not needed, so we do not store it
 
     objects = UserManager()

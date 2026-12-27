@@ -6,7 +6,8 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from core.limits import FREE_FROM_PERCENT, MAX_READING_AGE
-from parking.readings import current_lots, local_time, public_lots, readings_of_today
+from core.times import local_time
+from parking.readings import current_lots, public_lots, readings_of_today
 
 # The client gets the limits from here, so it has no copy of its own.
 OUTDATED_AFTER_MINUTES = int(MAX_READING_AGE.total_seconds() // 60)
