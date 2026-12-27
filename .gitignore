@@ -5,3 +5,8 @@ dist/
 .DS_Store
 *.log
 coverage/
+!.env.example
+*.tsbuildinfo
+__pycache__/
+.pytest_cache/
+.coverage

@@ -1,0 +1,510 @@
+[
+  {
+    "known_camera": "A",
+    "new_camera": "B",
+    "capacity": 53,
+    "test_frames": 61,
+    "conditions": {
+      "0": {
+        "edge_rule": {
+          "balanced_accuracy": 0.752,
+          "mean_error": 14.69,
+          "mean_error_interval": [
+            13.573,
+            15.852
+          ],
+          "right_status": 0.213,
+          "right_status_interval": [
+            0.115,
+            0.311
+          ],
+          "meets_nfr_01": false
+        },
+        "model": {
+          "balanced_accuracy": 0.86,
+          "mean_error": 6.85,
+          "mean_error_interval": [
+            6.18,
+            7.541
+          ],
+          "right_status": 0.311,
+          "right_status_interval": [
+            0.213,
+            0.426
+          ],
+          "meets_nfr_01": false
+        },
+        "haze_0.6": {
+          "balanced_accuracy": 0.868,
+          "mean_error": 7.38,
+          "mean_error_interval": [
+            6.721,
+            8.033
+          ],
+          "right_status": 0.279,
+          "right_status_interval": [
+            0.164,
+            0.393
+          ],
+          "meets_nfr_01": false
+        },
+        "haze_0.8": {
+          "balanced_accuracy": 0.752,
+          "mean_error": 19.82,
+          "mean_error_interval": [
+            18.77,
+            20.836
+          ],
+          "right_status": 0.213,
+          "right_status_interval": [
+            0.115,
+            0.328
+          ],
+          "meets_nfr_01": false
+        },
+        "haze_0.9": {
+          "balanced_accuracy": 0.59,
+          "mean_error": 33.3,
+          "mean_error_interval": [
+            31.59,
+            34.886
+          ],
+          "right_status": 0.213,
+          "right_status_interval": [
+            0.098,
+            0.328
+          ],
+          "meets_nfr_01": false
+        }
+      },
+      "3": {
+        "edge_rule": {
+          "balanced_accuracy": 0.753,
+          "mean_error": 14.56,
+          "mean_error_interval": [
+            13.377,
+            15.705
+          ],
+          "right_status": 0.213,
+          "right_status_interval": [
+            0.115,
+            0.311
+          ],
+          "meets_nfr_01": false
+        },
+        "model": {
+          "balanced_accuracy": 0.868,
+          "mean_error": 2.51,
+          "mean_error_interval": [
+            2.098,
+            2.951
+          ],
+          "right_status": 0.918,
+          "right_status_interval": [
+            0.852,
+            0.968
+          ],
+          "meets_nfr_01": true
+        },
+        "haze_0.6": {
+          "balanced_accuracy": 0.861,
+          "mean_error": 2.18,
+          "mean_error_interval": [
+            1.869,
+            2.525
+          ],
+          "right_status": 0.902,
+          "right_status_interval": [
+            0.82,
+            0.967
+          ],
+          "meets_nfr_01": true
+        },
+        "haze_0.8": {
+          "balanced_accuracy": 0.868,
+          "mean_error": 7.74,
+          "mean_error_interval": [
+            7.098,
+            8.476
+          ],
+          "right_status": 0.311,
+          "right_status_interval": [
+            0.197,
+            0.426
+          ],
+          "meets_nfr_01": false
+        },
+        "haze_0.9": {
+          "balanced_accuracy": 0.749,
+          "mean_error": 19.69,
+          "mean_error_interval": [
+            18.688,
+            20.672
+          ],
+          "right_status": 0.213,
+          "right_status_interval": [
+            0.115,
+            0.311
+          ],
+          "meets_nfr_01": false
+        },
+        "model_random_frames": {
+          "balanced_accuracy": [
+            0.819,
+            0.904
+          ],
+          "mean_error": [
+            1.97,
+            6.87
+          ],
+          "right_status": [
+            0.361,
+            0.984
+          ],
+          "meet_nfr_01": 14
+        }
+      },
+      "10": {
+        "edge_rule": {
+          "balanced_accuracy": 0.753,
+          "mean_error": 14.3,
+          "mean_error_interval": [
+            12.983,
+            15.46
+          ],
+          "right_status": 0.213,
+          "right_status_interval": [
+            0.115,
+            0.311
+          ],
+          "meets_nfr_01": false
+        },
+        "model": {
+          "balanced_accuracy": 0.9,
+          "mean_error": 2.64,
+          "mean_error_interval": [
+            2.229,
+            3.066
+          ],
+          "right_status": 0.852,
+          "right_status_interval": [
+            0.754,
+            0.934
+          ],
+          "meets_nfr_01": false
+        },
+        "haze_0.6": {
+          "balanced_accuracy": 0.895,
+          "mean_error": 2.95,
+          "mean_error_interval": [
+            2.574,
+            3.344
+          ],
+          "right_status": 0.852,
+          "right_status_interval": [
+            0.754,
+            0.934
+          ],
+          "meets_nfr_01": false
+        },
+        "haze_0.8": {
+          "balanced_accuracy": 0.867,
+          "mean_error": 8.56,
+          "mean_error_interval": [
+            7.918,
+            9.197
+          ],
+          "right_status": 0.295,
+          "right_status_interval": [
+            0.18,
+            0.41
+          ],
+          "meets_nfr_01": false
+        },
+        "haze_0.9": {
+          "balanced_accuracy": 0.772,
+          "mean_error": 17.69,
+          "mean_error_interval": [
+            16.786,
+            18.59
+          ],
+          "right_status": 0.213,
+          "right_status_interval": [
+            0.115,
+            0.311
+          ],
+          "meets_nfr_01": false
+        },
+        "model_random_frames": {
+          "balanced_accuracy": [
+            0.881,
+            0.913
+          ],
+          "mean_error": [
+            2.11,
+            4.43
+          ],
+          "right_status": [
+            0.721,
+            0.951
+          ],
+          "meet_nfr_01": 8
+        }
+      }
+    }
+  },
+  {
+    "known_camera": "B",
+    "new_camera": "A",
+    "capacity": 51,
+    "test_frames": 61,
+    "conditions": {
+      "0": {
+        "edge_rule": {
+          "balanced_accuracy": 0.735,
+          "mean_error": 4.39,
+          "mean_error_interval": [
+            3.656,
+            5.132
+          ],
+          "right_status": 0.852,
+          "right_status_interval": [
+            0.77,
+            0.934
+          ],
+          "meets_nfr_01": false
+        },
+        "model": {
+          "balanced_accuracy": 0.914,
+          "mean_error": 2.79,
+          "mean_error_interval": [
+            2.361,
+            3.23
+          ],
+          "right_status": 0.738,
+          "right_status_interval": [
+            0.623,
+            0.836
+          ],
+          "meets_nfr_01": false
+        },
+        "haze_0.6": {
+          "balanced_accuracy": 0.941,
+          "mean_error": 1.1,
+          "mean_error_interval": [
+            0.852,
+            1.393
+          ],
+          "right_status": 0.869,
+          "right_status_interval": [
+            0.77,
+            0.951
+          ],
+          "meets_nfr_01": false
+        },
+        "haze_0.8": {
+          "balanced_accuracy": 0.943,
+          "mean_error": 0.85,
+          "mean_error_interval": [
+            0.623,
+            1.098
+          ],
+          "right_status": 0.885,
+          "right_status_interval": [
+            0.803,
+            0.967
+          ],
+          "meets_nfr_01": false
+        },
+        "haze_0.9": {
+          "balanced_accuracy": 0.889,
+          "mean_error": 1.26,
+          "mean_error_interval": [
+            1.033,
+            1.492
+          ],
+          "right_status": 0.934,
+          "right_status_interval": [
+            0.869,
+            0.984
+          ],
+          "meets_nfr_01": true
+        }
+      },
+      "3": {
+        "edge_rule": {
+          "balanced_accuracy": 0.773,
+          "mean_error": 3.57,
+          "mean_error_interval": [
+            3.098,
+            4.082
+          ],
+          "right_status": 0.902,
+          "right_status_interval": [
+            0.82,
+            0.967
+          ],
+          "meets_nfr_01": false
+        },
+        "model": {
+          "balanced_accuracy": 0.994,
+          "mean_error": 0.28,
+          "mean_error_interval": [
+            0.164,
+            0.393
+          ],
+          "right_status": 0.984,
+          "right_status_interval": [
+            0.951,
+            1.0
+          ],
+          "meets_nfr_01": true
+        },
+        "haze_0.6": {
+          "balanced_accuracy": 0.994,
+          "mean_error": 0.26,
+          "mean_error_interval": [
+            0.148,
+            0.377
+          ],
+          "right_status": 1.0,
+          "right_status_interval": [
+            1.0,
+            1.0
+          ],
+          "meets_nfr_01": true
+        },
+        "haze_0.8": {
+          "balanced_accuracy": 0.985,
+          "mean_error": 0.84,
+          "mean_error_interval": [
+            0.689,
+            1.016
+          ],
+          "right_status": 0.967,
+          "right_status_interval": [
+            0.918,
+            1.0
+          ],
+          "meets_nfr_01": true
+        },
+        "haze_0.9": {
+          "balanced_accuracy": 0.943,
+          "mean_error": 2.95,
+          "mean_error_interval": [
+            2.574,
+            3.311
+          ],
+          "right_status": 0.77,
+          "right_status_interval": [
+            0.656,
+            0.869
+          ],
+          "meets_nfr_01": false
+        },
+        "model_random_frames": {
+          "balanced_accuracy": [
+            0.991,
+            0.997
+          ],
+          "mean_error": [
+            0.13,
+            0.46
+          ],
+          "right_status": [
+            0.934,
+            1.0
+          ],
+          "meet_nfr_01": 50
+        }
+      },
+      "10": {
+        "edge_rule": {
+          "balanced_accuracy": 0.77,
+          "mean_error": 3.59,
+          "mean_error_interval": [
+            3.114,
+            4.066
+          ],
+          "right_status": 0.885,
+          "right_status_interval": [
+            0.803,
+            0.967
+          ],
+          "meets_nfr_01": false
+        },
+        "model": {
+          "balanced_accuracy": 0.997,
+          "mean_error": 0.16,
+          "mean_error_interval": [
+            0.082,
+            0.246
+          ],
+          "right_status": 1.0,
+          "right_status_interval": [
+            1.0,
+            1.0
+          ],
+          "meets_nfr_01": true
+        },
+        "haze_0.6": {
+          "balanced_accuracy": 0.994,
+          "mean_error": 0.28,
+          "mean_error_interval": [
+            0.18,
+            0.393
+          ],
+          "right_status": 1.0,
+          "right_status_interval": [
+            1.0,
+            1.0
+          ],
+          "meets_nfr_01": true
+        },
+        "haze_0.8": {
+          "balanced_accuracy": 0.987,
+          "mean_error": 0.74,
+          "mean_error_interval": [
+            0.574,
+            0.886
+          ],
+          "right_status": 1.0,
+          "right_status_interval": [
+            1.0,
+            1.0
+          ],
+          "meets_nfr_01": true
+        },
+        "haze_0.9": {
+          "balanced_accuracy": 0.944,
+          "mean_error": 2.69,
+          "mean_error_interval": [
+            2.311,
+            3.066
+          ],
+          "right_status": 0.77,
+          "right_status_interval": [
+            0.656,
+            0.869
+          ],
+          "meets_nfr_01": false
+        },
+        "model_random_frames": {
+          "balanced_accuracy": [
+            0.994,
+            0.999
+          ],
+          "mean_error": [
+            0.07,
+            0.31
+          ],
+          "right_status": [
+            0.951,
+            1.0
+          ],
+          "meet_nfr_01": 50
+        }
+      }
+    }
+  }
+]

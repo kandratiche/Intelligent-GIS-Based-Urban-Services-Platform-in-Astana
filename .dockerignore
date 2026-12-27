@@ -1,0 +1,12 @@
+.git
+.env
+**/node_modules
+**/.venv
+**/__pycache__
+**/.pytest_cache
+dist
+poc/parking-occupancy/data
+docs
+diagrams
+pdf
+prototype
