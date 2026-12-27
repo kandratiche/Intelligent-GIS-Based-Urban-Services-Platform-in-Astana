@@ -9,7 +9,8 @@ CREATE TABLE app_user (
   password_hash TEXT NOT NULL,
   role          TEXT NOT NULL DEFAULT 'citizen' CHECK (role IN ('citizen', 'administrator')),
   language      TEXT NOT NULL DEFAULT 'en' CHECK (language IN ('kk', 'ru', 'en')),
-  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  consented_at  TIMESTAMPTZ               -- consent to the processing of personal data
 );
 
 -- Parking ------------------------------------------------------------------

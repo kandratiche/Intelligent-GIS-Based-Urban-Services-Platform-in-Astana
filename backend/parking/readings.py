@@ -5,16 +5,13 @@ from datetime import timedelta
 from django.utils import timezone
 from occupancy.lot import is_outdated, lot_status
 
+from core.times import local_time
 from parking.models import OccupancyObservation, ParkingLot
 
 
 def public_lots():
     """A lot is public when it has an active camera, so a calibrated one (FR-06)."""
     return ParkingLot.objects.filter(cameras__active=True).distinct().order_by("name")
-
-
-def local_time(moment):
-    return timezone.localtime(moment).isoformat(timespec="seconds")
 
 
 def describe_lot(lot, last, now):

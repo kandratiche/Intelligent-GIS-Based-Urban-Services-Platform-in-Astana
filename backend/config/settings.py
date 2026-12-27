@@ -65,10 +65,20 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # Closed by default: a view that is public has to say so.
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication"],
+    "DEFAULT_AUTHENTICATION_CLASSES": ["accounts.authentication.SessionWithCsrf"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
 }
+
+# Turn it on for a server with HTTPS: the browser then never sends the cookies without it (NFR-06).
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = (
+    os.environ.get("DJANGO_HTTPS_ONLY", "false").lower() == "true"
+)
+
+# Photos of reports. No web server opens this folder: every photo goes through the API.
+PHOTO_DIR = os.environ.get("PHOTO_DIR", BASE_DIR / "photos")
+# The password of the two demo accounts. Empty: seed_demo creates no accounts.
+DEMO_PASSWORD = os.environ.get("DEMO_PASSWORD", "")
 
 # How often the worker reads the cameras. Lower it in .env for a live demo.
 OCCUPANCY_INTERVAL_SECONDS = int(os.environ.get("OCCUPANCY_INTERVAL_SECONDS", "300"))
