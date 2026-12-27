@@ -1,12 +1,15 @@
 import json
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib.gis.geos import Point
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 from occupancy.dataset import RECORDED_COUNTS
 
+from accounts.demo import seed_accounts
+from hazards.demo import seed_reports
 from parking.models import Camera, OccupancyObservation, ParkingLot
 
 STEP = timedelta(minutes=5)
@@ -23,7 +26,8 @@ LOTS = [
 
 
 class Command(BaseCommand):
-    help = "Creates the demo lots with a fresh history. Run it again before every demo."
+    help = "Creates the demo lots with a fresh history, and with DEMO_PASSWORD also two accounts "\
+        "and example reports. Run it again before every demo."
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -59,3 +63,7 @@ class Command(BaseCommand):
                 for i in range(HISTORY)
             )
         self.stdout.write(f"{len(LOTS)} demo lots are ready")
+        if settings.DEMO_PASSWORD:
+            citizen, administrator = seed_accounts(settings.DEMO_PASSWORD)
+            seed_reports(citizen, administrator)
+            self.stdout.write(f"Demo accounts: {citizen.email}, {administrator.email}")
