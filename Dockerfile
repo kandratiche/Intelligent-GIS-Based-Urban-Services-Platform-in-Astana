@@ -5,6 +5,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY index.html tsconfig.json vite.config.ts ./
 COPY src ./src
+ARG VITE_TILE_URL=""
 RUN npm run build
 
 FROM nginx:stable-alpine

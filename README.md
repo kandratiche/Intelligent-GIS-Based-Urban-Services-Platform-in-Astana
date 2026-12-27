@@ -7,13 +7,15 @@ Intelligent GIS-based urban services platform for Astana: free parking places, h
 | Stage | Content | State |
 |---|---|---|
 | 0 | Docker Compose, database, health check, CI | code written, not yet started in Docker |
-| 1 | Parking from the camera to the map, new interface | not started |
+| 1 | Parking from the camera to the map, new interface | works without Docker, not yet started in Docker |
 | 2 | Hazards, accounts, moderation | not started |
 | 3 | Weather | not started |
 | 4 | Events | not started |
 | 5 | Preparation for the demo | not started |
 
-The interface in `src/` is still the October prototype. All its numbers, alerts and events are invented, and it does not use the API. Do not treat it as real parking or safety information.
+**The parking numbers are a demo.** They are counted by our model on CNRPark recordings of a car park in Italy (July 2015), and the points stand on the map of Astana. The interface marks them as "Demo data". Do not use them to look for a real parking place.
+
+Hazards, events and weather are not connected yet, their tabs say so.
 
 ## Start
 
@@ -28,13 +30,22 @@ docker compose up --build
 
 3. Open http://localhost:8080. The health check is at http://localhost:8080/api/health and answers `{"status": "ok", "database": "ok"}`.
 
+4. Load the recorded frames once (37 MB) and create the demo lots. Repeat the second command before every demo, it gives a fresh history of the day:
+
+```bash
+docker compose exec worker python -m occupancy.dataset
+docker compose exec api python manage.py seed_demo
+```
+
+The worker reads the cameras every 5 minutes. For a live demo set `OCCUPANCY_INTERVAL_SECONDS=20` in `.env`. The page asks for new numbers every 15 seconds.
+
 If port 8080 is taken, change `WEB_PORT` and `DJANGO_CSRF_TRUSTED_ORIGINS` in `.env`.
 
 | Service | Job |
 |---|---|
 | `web` | nginx: the client and the way to the API under `/api/` |
 | `api` | Django, applies the migrations at the start |
-| `worker` | timer jobs, none before stage 1 |
+| `worker` | every 5 minutes: one frame of every camera becomes a number |
 | `db` | PostgreSQL 16 with PostGIS 3.4 |
 
 ## Tests
@@ -63,8 +74,10 @@ CI runs all of them on every pull request (`.github/workflows/ci.yml`).
 ```text
 backend/                 Django: API, models, migrations, worker
 backend/core/limits.py   every limit of the project
+backend/parking/         frame sources, reading of a camera, parking API
 poc/parking-occupancy/   counts free places from a camera frame, no Django inside
-src/                     React client
+src/                     React client, texts in src/i18n, design variables in src/styles/tokens.css
+prototype/design/        approved mockup, pictures in prototype/screens/
 database/                data model from PA2 and the test of its rules
 docs/pa2/                requirements, architecture, decisions, test plan
 docs/explain/            how each stage works, in Russian

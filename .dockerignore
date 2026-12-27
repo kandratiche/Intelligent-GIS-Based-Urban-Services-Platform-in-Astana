@@ -6,6 +6,8 @@
 **/.pytest_cache
 dist
 poc/parking-occupancy/data
+src/**/*.test.ts
+src/**/*.test.tsx
 docs
 diagrams
 pdf

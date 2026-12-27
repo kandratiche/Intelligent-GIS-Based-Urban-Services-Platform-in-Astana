@@ -27,6 +27,7 @@ services:
       DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
       DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-http://localhost:8080}
       DJANGO_DEBUG: ${DJANGO_DEBUG:-false}
+      OCCUPANCY_INTERVAL_SECONDS: ${OCCUPANCY_INTERVAL_SECONDS:-300}
       POSTGRES_HOST: db
       POSTGRES_DB: ${POSTGRES_DB:-astana}
       POSTGRES_USER: ${POSTGRES_USER:-astana}
@@ -47,13 +48,15 @@ services:
     image: astana-backend
     command: python manage.py run_worker
     init: true # passes the stop signal on, so the worker stops at once
+    volumes:
+      - camera-data:/app/poc/parking-occupancy/data
     environment: *backend-environment
     depends_on:
       api:
         condition: service_healthy # the API applies the migrations first
     healthcheck:
-      # Alive if the worker touched its file in the last minute.
-      test: ["CMD-SHELL", "test -n \"$$(find /tmp/worker-heartbeat -mmin -1)\""]
+      # Alive if the worker touched its file in the last two minutes. Counting takes a few seconds.
+      test: ["CMD-SHELL", "test -n \"$$(find /tmp/worker-heartbeat -mmin -2)\""]
       interval: 15s
       timeout: 5s
       retries: 3
@@ -61,7 +64,10 @@ services:
     restart: unless-stopped
 
   web:
-    build: .
+    build:
+      context: .
+      args:
+        VITE_TILE_URL: ${VITE_TILE_URL:-}
     ports:
       - "${WEB_PORT:-8080}:80"
     depends_on:
@@ -76,3 +82,4 @@ services:
 
 volumes:
   db-data:
+  camera-data:
